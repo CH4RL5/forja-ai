@@ -51,7 +51,7 @@ Uso diario: [`plantilla/docs/framework/GUIA-RAPIDA.md`](plantilla/docs/framework
 ```bash
 npx github:CH4RL5/framework-ai actualizar .            # muestra el plan, no escribe
 npx github:CH4RL5/framework-ai actualizar . --aplicar  # aplica
-npx github:CH4RL5/framework-ai@v3.1.0 actualizar .     # una versión concreta (tag)
+npx github:CH4RL5/framework-ai@v1.0.0 actualizar .     # una versión concreta (tag)
 ```
 | Archivo | Qué hace la actualización |
 |---------|---------------------------|
