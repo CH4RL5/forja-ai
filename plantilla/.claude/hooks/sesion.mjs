@@ -10,8 +10,9 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { familia, leerPolitica } from '../../scripts/lib/modelos.mjs';
+import { esEntrada } from '../../scripts/lib/entrada.mjs';
 
 export const MAX_ESTADO = 6000;
 export const MAX_ENTRADA = 2500;
@@ -80,4 +81,4 @@ function main() {
   process.exit(0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (esEntrada(import.meta.url)) main();

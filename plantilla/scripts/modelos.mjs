@@ -14,9 +14,10 @@
 import { parseArgs } from 'node:util';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { conModelo, familia, leerPolitica, modeloDeFrontmatter, modeloPara, problemasPolitica } from './lib/modelos.mjs';
 import { registrarEnLock } from './agregar-repo.mjs';
+import { esEntrada } from './lib/entrada.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -75,7 +76,7 @@ export function formato({ politica, agentes, problemas }) {
   ].join('\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (esEntrada(import.meta.url)) {
   try {
     const { values } = parseArgs({ args: process.argv.slice(2), options: { aplicar: { type: 'boolean', default: false } } });
     if (values.aplicar) {

@@ -11,9 +11,10 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { SPECS_DIR, estadoSpec, listarSpecs, validarSpec } from './lib/spec.mjs';
 import { familia, leerPolitica, modeloPara, problemasPolitica } from './lib/modelos.mjs';
+import { esEntrada } from './lib/entrada.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'plantillas', '.revisiones', 'specs']);
@@ -144,7 +145,7 @@ export function check(root = DEFAULT_ROOT) {
   return problems;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (esEntrada(import.meta.url)) {
   const problems = check();
   if (problems.length) {
     console.error(`${problems.length} problema(s):\n- ${problems.join('\n- ')}`);

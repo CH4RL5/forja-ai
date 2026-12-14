@@ -19,9 +19,10 @@
 import { readFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { APROBACION, SPECS_DIR, buscarTarea, estadoSpec } from '../../scripts/lib/spec.mjs';
 import { familia, leerPolitica, modeloEfectivo } from '../../scripts/lib/modelos.mjs';
+import { esEntrada } from '../../scripts/lib/entrada.mjs';
 
 export const DEFAULT_PROTECTED = ['main', 'master', 'staging', 'prod', 'production'];
 
@@ -434,4 +435,4 @@ function main() {
   process.exit(0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (esEntrada(import.meta.url)) main();

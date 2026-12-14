@@ -16,9 +16,10 @@
 import { parseArgs } from 'node:util';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { hash } from './lib/spec.mjs';
 import { ALIAS, familia, leerPolitica } from './lib/modelos.mjs';
+import { esEntrada } from './lib/entrada.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GIT_READ = ['status', 'diff', 'log', 'show', 'branch', 'fetch'];
@@ -198,7 +199,7 @@ export function run(argv, root = DEFAULT_ROOT) {
   return { agentPath, warnings };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (esEntrada(import.meta.url)) {
   try {
     const { agentPath, warnings } = run(process.argv.slice(2));
     console.log(`OK: agente ${agentPath}; workspace.json, settings.json y CLAUDE.md actualizados. Reinicia la sesión de Claude Code para cargar el agente.`);

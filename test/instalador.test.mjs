@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOCK, PLANTILLA, RAIZ, SETTINGS, aplicar, fusionarSettings, hash, planificar } from '../lib/instalador.mjs';
-import { main } from '../bin/framework-ai.mjs';
+import { main } from '../lib/cli.mjs';
 
 const silencio = () => {
   const out = [];
@@ -283,5 +283,25 @@ test('doctor: detecta configuración pendiente y queda en verde con el workspace
     assert.deepEqual(res.filter((r) => r.nivel === 'error'), []);
   } finally {
     rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('paquete: instalado como lo hace npx, el comando corre y escribe', () => {
+  const dir = temp();
+  const win = process.platform === 'win32';
+  try {
+    const pack = spawnSync('npm', ['pack', '--silent', '--pack-destination', dir], { cwd: RAIZ, encoding: 'utf8', shell: win });
+    assert.equal(pack.status, 0, pack.stderr);
+    const tgz = pack.stdout.trim().split(/\r?\n/).pop();
+    const exec = (...args) =>
+      spawnSync('npm', ['exec', '--yes', `--package=${join(dir, tgz)}`, '--', 'framework-ai', ...args], { cwd: dir, encoding: 'utf8', shell: win });
+    const v = exec('version', 'ws');
+    assert.equal(v.status, 0, v.stderr);
+    assert.match(v.stdout, /Disponible: v\d/, `sin salida: ${JSON.stringify(v)}`);
+    const inst = exec('instalar', 'ws');
+    assert.equal(inst.status, 0, inst.stderr);
+    assert.ok(existsSync(join(dir, 'ws', LOCK)));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
