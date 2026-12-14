@@ -7,7 +7,7 @@
 Levanta requerimientos contigo, los convierte en una spec verificable y solo con tu aprobación<br>
 delega el código a un implementador por repo, con revisores de solo lectura antes de cada PR.
 
-[![Versión](https://img.shields.io/badge/versión-1.1.1-2563eb?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versión-1.1.2-2563eb?style=for-the-badge)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.295-d97757?style=for-the-badge)](https://code.claude.com/docs)
 [![CI](https://img.shields.io/badge/CI-Linux%20%7C%20Windows-6b7280?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
@@ -84,8 +84,12 @@ proyectos/
 **1. Instala**
 
 ```bash
-npx github:CH4RL5/framework-ai@v1.1.1 instalar ./mi-workspace
+npx github:CH4RL5/framework-ai#v1.1.2 instalar ./mi-workspace
 ```
+
+> [!NOTE]
+> La versión va con **`#`** (`github:CH4RL5/framework-ai#v1.1.2`), no con `@`: con `@` npm toma la versión como
+> nombre del repo y git falla con código 128. Sin `#…` se instala lo que esté en `main`.
 
 <details>
 <summary>¿Sin npx? Con <code>git clone</code></summary>
@@ -126,7 +130,7 @@ claude                                    # acepta el diálogo de confianza y co
 ```bash
 npx github:CH4RL5/framework-ai actualizar .             # muestra el plan, no escribe
 npx github:CH4RL5/framework-ai actualizar . --aplicar   # aplica
-npx github:CH4RL5/framework-ai@v1.1.1 actualizar .      # una versión concreta
+npx github:CH4RL5/framework-ai#v1.1.2 actualizar .      # una versión concreta
 ```
 
 | Archivo | Qué pasa al actualizar |
@@ -236,7 +240,7 @@ CHANGELOG.md
 - **Workspace compartido en git:** sube todo menos `.claude/settings.local.json` y los diffs de `.revisiones/` (ya están en el `.gitignore`). Sube `.claude/framework.lock.json`.
 - **Cada persona** corre `doctor` al clonar el workspace y abre Claude Code con `/model opus`.
 - **Cambios al framework:** por PR a este repo; ver [CONTRIBUTING.md](CONTRIBUTING.md). Los cambios al hook requieren revisión de quien aparece en CODEOWNERS.
-- **Actualizar los workspaces:** después de cada release, `npx github:CH4RL5/framework-ai@vX.Y.Z actualizar . --aplicar` y luego `doctor`.
+- **Actualizar los workspaces:** después de cada release, `npx github:CH4RL5/framework-ai#vX.Y.Z actualizar . --aplicar` y luego `doctor`.
 
 ## 🛠️ Desarrollo del framework
 

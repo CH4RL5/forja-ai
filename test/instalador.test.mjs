@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync as readdirSyncFs, rmSync, statSync as statSyncFs, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOCK, PLANTILLA, RAIZ, SETTINGS, aplicar, fusionarSettings, hash, planificar } from '../lib/instalador.mjs';
@@ -304,4 +304,22 @@ test('paquete: instalado como lo hace npx, el comando corre y escribe', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('docs: la versión de un paquete de GitHub va con #, nunca con @', () => {
+  const malos = [];
+  const caminar = (dir) => {
+    for (const e of readdirSyncFs(dir)) {
+      if (['node_modules', '.git'].includes(e)) continue;
+      const p = join(dir, e);
+      if (statSyncFs(p).isDirectory()) caminar(p);
+      else if (/\.(md|mjs|ya?ml|json)$/.test(e) && !p.endsWith('instalador.test.mjs')) {
+        leer(p).split('\n').forEach((l, i) => {
+          if (/github:[\w.-]+\/[\w.-]+@v?\d/.test(l)) malos.push(`${p.slice(RAIZ.length + 1)}:${i + 1}`);
+        });
+      }
+    }
+  };
+  caminar(RAIZ);
+  assert.deepEqual(malos, [], 'usa github:owner/repo#vX.Y.Z');
 });
