@@ -1,92 +1,205 @@
-# framework-ai
+<div align="center">
 
-Framework de **desarrollo guiado por especificaciones** para Claude Code. Una sesión orquestadora
-levanta requerimientos contigo, los convierte en una spec verificable, diseña y divide el trabajo;
-solo con la spec **aprobada por ti** delega cada tarea a un implementador por repo, y cada rama pasa
-por revisores de solo lectura antes del PR. Las reglas críticas las impone un hook, no solo los prompts.
+# 🧭 framework-ai
 
+**Desarrollo guiado por especificaciones para Claude Code**
+
+Levanta requerimientos contigo, los convierte en una spec verificable y solo con tu aprobación<br>
+delega el código a un implementador por repo, con revisores de solo lectura antes de cada PR.
+
+[![Versión](https://img.shields.io/badge/versión-1.0.0-2563eb?style=for-the-badge)](CHANGELOG.md)
+[![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.295-d97757?style=for-the-badge)](https://code.claude.com/docs)
+[![CI](https://img.shields.io/badge/CI-Linux%20%7C%20Windows-6b7280?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+
+[Instalación](#-instalación) · [Cómo se trabaja](#-cómo-se-trabaja) · [Actualización](#️-actualización) · [Guía rápida](plantilla/docs/framework/GUIA-RAPIDA.md) · [Arquitectura](plantilla/docs/framework/ARQUITECTURA.md) · [Changelog](CHANGELOG.md)
+
+</div>
+
+---
+
+## ✨ Por qué
+
+> [!IMPORTANT]
+> **Nada se programa sin una spec aprobada por ti.** No es una sugerencia en un prompt: un hook bloquea
+> la delegación a cualquier implementador si la tarea no pertenece a una spec aprobada y sin cambios.
+
+| | |
+|---|---|
+| 🎯 **Primero el qué** | Entrevista de requerimientos por rondas; lo que nadie respondió queda como pregunta abierta, no como supuesto. |
+| ✅ **Criterios verificables** | Cada requisito con criterios de aceptación en formato EARS (`CUANDO … EL SISTEMA DEBE …`) y una prueba por criterio. |
+| 🔒 **Reglas que se cumplen solas** | El hook `guard` protege secretos, ramas protegidas, quién escribe dónde y la compuerta de specs. Falla cerrado. |
+| 🔍 **Revisión antes del PR** | Revisores de solo lectura para bugs, seguridad, migraciones, rendimiento, infraestructura, diseño y specs. |
+| ♻️ **Instalable y actualizable** | Un comando instala; otro actualiza sin tocar los archivos de tu proyecto. |
+
+## 🔄 Cómo se trabaja
+
+```mermaid
+flowchart LR
+    P([Pedido]) --> L["/levantar"]
+    L --> E["/especificar"]
+    E --> D["/disenar"]
+    D --> T["/desglosar"]
+    T --> A{{"/aprobar<br/>tú decides"}}
+    A -->|aprobada| G["/delegar"]
+    G --> I["Implementador<br/>rama + pruebas"]
+    I --> R[Revisores]
+    R --> PR([PR a staging])
+
+    classDef tu fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef bot fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b
+    class A tu
+    class L,E,D,T,G bot
 ```
-pedido ─▶ /levantar ─▶ /especificar ─▶ /disenar ─▶ /desglosar ─▶ /aprobar ─▶ /delegar ─▶ revisores ─▶ PR
-          requisitos   spec (EARS)     diseño      tareas        tú         implementador
+
+| Etapa | Produce | Avanza cuando |
+|---|---|---|
+| `/levantar` | `requisitos.md` | No quedan preguntas abiertas |
+| `/especificar` | `spec.md` | Criterios EARS válidos y `revisor-spec` sin bloqueantes |
+| `/disenar` | `diseno.md` | Cada criterio tiene su estrategia de prueba |
+| `/desglosar` | `tareas.md` | Todo criterio y requisito no funcional está cubierto por una tarea |
+| `/aprobar` | `aprobacion.json` | **Tú confirmas**; se guarda el hash de cada archivo |
+| `/delegar` | Rama con pruebas | El hook verifica spec aprobada, sin cambios y del repo correcto |
+
+> [!TIP]
+> Para cambios chicos o bugs claros existe el nivel **ligero** (solo spec y tareas). Para emergencias en
+> producción, **HOTFIX** pide tu confirmación y la spec se registra después.
+
+## 📦 Instalación
+
+**Requisitos:** Node.js ≥ 20 · Claude Code ≥ 2.1.295 · git con acceso a este repo (es privado).
+
+Los repos del proyecto deben ser carpetas hermanas del workspace:
+
+```text
+proyectos/
+├── mi-workspace/   ← aquí se instala el framework y se abre Claude Code
+├── api/
+└── web/
 ```
 
-## Requisitos
-- Node.js ≥ 20 (sin dependencias externas)
-- Claude Code ≥ 2.1.295
-- git; acceso de lectura a este repo (es privado)
-- Los repos del proyecto como carpetas hermanas del workspace:
-  ```
-  proyectos/
-  ├── mi-workspace/   ← aquí se instala el framework y se abre Claude Code
-  ├── api/
-  └── web/
-  ```
+**1. Instala**
 
-## Instalación
-Con npx (usa tus credenciales de git para leer el repo privado):
 ```bash
-npx github:CH4RL5/framework-ai instalar ../proyectos/mi-workspace
+npx github:CH4RL5/framework-ai@v1.0.0 instalar ./mi-workspace
 ```
-Sin npx:
+
+<details>
+<summary>¿Sin npx? Con <code>git clone</code></summary>
+
 ```bash
 git clone git@github.com:CH4RL5/framework-ai.git
-node framework-ai/bin/framework-ai.mjs instalar ../proyectos/mi-workspace
+node framework-ai/bin/framework-ai.mjs instalar ./mi-workspace
 ```
-Funciona sobre una carpeta vacía o sobre un workspace existente: no pisa archivos tuyos (si un archivo
-del framework ya existe con otro contenido, la versión del framework queda como `*.framework-nuevo`).
 
-Después:
+</details>
+
+**2. Registra cada repo**
+
 ```bash
-cd ../proyectos/mi-workspace
-node scripts/agregar-repo.mjs --parte backend --carpeta api --stack "NestJS 10 + Postgres 16" \
-  --verificar "npm run typecheck && npm test" --staging staging --prod main
-# llena los marcadores de CLAUDE.md
+cd mi-workspace
+node scripts/agregar-repo.mjs --parte backend --carpeta api \
+  --stack "NestJS 10 + Postgres 16" --verificar "npm run typecheck && npm test" \
+  --staging staging --prod main
+```
+
+**3. Verifica y abre Claude Code**
+
+```bash
 npm test && node scripts/verificar-plantilla.mjs
 claude    # acepta el diálogo de confianza y corre /constitucion
 ```
-Uso diario: [`plantilla/docs/framework/GUIA-RAPIDA.md`](plantilla/docs/framework/GUIA-RAPIDA.md)
-(queda instalada en `docs/framework/` de cada workspace).
 
-## Actualización
+> [!NOTE]
+> Se puede instalar sobre un workspace existente: no pisa tus archivos. Si un archivo del framework ya
+> existe con otro contenido, la versión del framework queda al lado como `*.framework-nuevo`.
+
+## ♻️ Actualización
+
 ```bash
-npx github:CH4RL5/framework-ai actualizar .            # muestra el plan, no escribe
-npx github:CH4RL5/framework-ai actualizar . --aplicar  # aplica
-npx github:CH4RL5/framework-ai@v1.0.0 actualizar .     # una versión concreta (tag)
+npx github:CH4RL5/framework-ai actualizar .             # muestra el plan, no escribe
+npx github:CH4RL5/framework-ai actualizar . --aplicar   # aplica
+npx github:CH4RL5/framework-ai@v1.0.0 actualizar .      # una versión concreta
 ```
-| Archivo | Qué hace la actualización |
-|---------|---------------------------|
-| Del framework, sin cambios tuyos | Se reemplaza |
-| Del framework, modificado por ti | Se conserva; la versión nueva queda como `*.framework-nuevo` (con `--forzar` se sobrescribe y lo tuyo queda en `*.local-respaldo`) |
-| Retirado del framework | Se borra si no lo modificaste |
-| Del proyecto (`CLAUDE.md`, `ESTADO.md`, `LEDGER.md`, `specs/`, `docs/constitucion.md`, `docs/adr/`…) | Nunca se toca |
-| `.claude/settings.json` | Se fusiona: reglas y hook del framework al día; tus reglas, otros hooks y `additionalDirectories` se conservan |
-| Agentes implementadores generados | Se regeneran con la plantilla nueva si no los modificaste |
 
-El estado instalado vive en `.claude/framework.lock.json`; súbelo al repo del workspace.
+| Archivo | Qué pasa al actualizar |
+|---|---|
+| 🧩 Del framework, sin cambios tuyos | Se reemplaza |
+| ✏️ Del framework, modificado por ti | Se conserva; la versión nueva queda como `*.framework-nuevo` |
+| 🗑️ Retirado del framework | Se borra si no lo modificaste |
+| 🏠 Del proyecto (`CLAUDE.md`, `ESTADO.md`, `LEDGER.md`, `specs/`, constitución, ADRs) | **Nunca se toca** |
+| ⚙️ `.claude/settings.json` | Se fusiona: el framework actualiza sus reglas y su hook; lo tuyo se conserva |
+| 🤖 Agentes implementadores generados | Se regeneran con la plantilla nueva si no los modificaste |
 
-## Estructura de este repo
-```
+> [!WARNING]
+> Con `--forzar` los archivos que modificaste se sobrescriben. Lo tuyo queda respaldado como `*.local-respaldo`.
+
+El estado instalado vive en `.claude/framework.lock.json`: súbelo al repo de tu workspace.
+
+## 🤖 Agentes
+
+<details>
+<summary>Ver los 10 agentes y cuándo corre cada uno</summary>
+
+| Agente | Cuándo | Herramientas | Modelo |
+|---|---|---|---|
+| `<parte>` (uno por repo) | Implementa una tarea de spec aprobada | Todas menos Agent; escribe solo en su carpeta | sonnet |
+| `analista` | Levantamiento y diseño con código existente | Read, Grep, Glob | sonnet |
+| `revisor-spec` | `/especificar`, `/disenar`, `/aprobar` | Read, Grep, Glob | opus |
+| `revisor-bugs` | Siempre que hay código | Read, Grep, Glob | sonnet |
+| `revisor-seguridad` | Auth, tenants, dinero, entradas, IA, logs | Read, Grep, Glob | opus |
+| `revisor-migraciones` | Esquema, variables de entorno, contratos | Read, Grep, Glob | sonnet |
+| `revisor-rendimiento` | Consultas, listados, jobs, caché | Read, Grep, Glob | sonnet |
+| `revisor-infra` | Docker, CI/CD, IaC, proxy | Read, Grep, Glob | sonnet |
+| `revisor-diseno` | UI, estilos, textos | Read, Grep, Glob | sonnet |
+| `auditor-pentest` | Periódico, repo completo | Read, Grep, Glob, WebSearch | opus |
+
+</details>
+
+## 🗂️ Estructura del repo
+
+<details>
+<summary>Ver estructura</summary>
+
+```text
 bin/framework-ai.mjs     CLI: instalar · actualizar · version
-lib/instalador.mjs       plan de instalación/actualización, fusión de settings, lock
+lib/instalador.mjs       plan de instalación y actualización, fusión de settings, lock
 test/                    pruebas del instalador
 plantilla/               lo que se instala en cada workspace (con sus propias pruebas)
-  .claude/               rules/framework · hooks · skills · agents · settings.json
-  scripts/               spec (CLI + lib), agregar-repo, verificar-plantilla
-  plantillas/            spec, constitución, brief, agente implementador
-  docs/framework/        GUIA-RAPIDA · ARQUITECTURA · ejemplo-spec
+├── .claude/             rules/framework · hooks · skills · agents · settings.json
+├── scripts/             spec (CLI + lib) · agregar-repo · verificar-plantilla
+├── plantillas/          spec · constitución · brief · agente implementador
+└── docs/framework/      GUIA-RAPIDA · ARQUITECTURA · ejemplo-spec
 CHANGELOG.md
 ```
 
-## Desarrollo del framework
-```bash
-npm test     # instalador + pruebas de la plantilla (hook, validador de specs, scripts)
-```
-- Todo archivo nuevo en `plantilla/` es del framework salvo que se agregue a `SEMILLAS` en `lib/instalador.mjs`.
-- Cambios al hook: primero el caso en `plantilla/.claude/hooks/*.test.mjs` (pasa, pregunta o bloquea), después el código.
-- Versionado semántico: **mayor** si un workspace necesita migrar a mano (formato de spec, de
-  `workspace.json` o del lock); **menor** para funcionalidad nueva compatible; **parche** para correcciones.
-  Cada versión lleva entrada en `CHANGELOG.md` y un tag `vX.Y.Z`.
-- La CI corre las pruebas en Linux y Windows con Node 20 y 22.
+</details>
 
-Arquitectura, decisiones y límites de seguridad:
-[`plantilla/docs/framework/ARQUITECTURA.md`](plantilla/docs/framework/ARQUITECTURA.md).
+## 🛠️ Desarrollo del framework
+
+```bash
+npm test   # instalador + pruebas de la plantilla (hook, validador de specs, scripts)
+```
+
+- Todo archivo nuevo en `plantilla/` es del framework, salvo que se agregue a `SEMILLAS` en `lib/instalador.mjs`.
+- Cambios al hook: primero el caso de prueba en `plantilla/.claude/hooks/*.test.mjs` (pasa, pregunta o bloquea), después el código.
+- La CI corre las pruebas en Linux y Windows con Node 20 y 22, y hace una instalación de prueba.
+
+<details>
+<summary>Versionado</summary>
+
+Versionado semántico; cada versión lleva entrada en el [CHANGELOG](CHANGELOG.md) y una release con su etiqueta `vX.Y.Z`.
+
+| Tipo | Cuándo |
+|---|---|
+| **Mayor** | Un workspace necesita migrar a mano (formato de spec, de `workspace.json` o del lock) |
+| **Menor** | Funcionalidad nueva compatible |
+| **Parche** | Correcciones |
+
+</details>
+
+---
+
+<div align="center">
+<sub>Decisiones, límites de seguridad y qué adaptar: <a href="plantilla/docs/framework/ARQUITECTURA.md">ARQUITECTURA.md</a></sub>
+</div>
