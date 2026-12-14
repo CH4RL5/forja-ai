@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.1.2] — 2026-12-14
+### Corregido
+- **La documentación indicaba la versión con `@` en lugar de `#`** (en la forma `github:dueño/repo` + `@vX.Y.Z`). Para paquetes de GitHub
+  npm usa `#`: con `@` toma la versión como nombre del repo y `npx` termina con código 128 sin mensaje. Corregido
+  en README y CHANGELOG; una prueba impide que vuelva a aparecer.
+
 ## [1.1.1] — 2026-12-14
 ### Corregido
 - **`npx github:CH4RL5/framework-ai …` no hacía nada.** npm invoca el CLI por un enlace en `node_modules/.bin`; la
@@ -15,7 +21,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - Prueba que empaqueta el framework y lo ejecuta con `npm exec` (lo mismo que `npx`), y prueba del hook invocado
   por enlace simbólico.
 ### Migración desde 1.1.0
-`npx github:CH4RL5/framework-ai@v1.1.1 actualizar . --aplicar`, y `doctor`.
+`npx github:CH4RL5/framework-ai#v1.1.2 actualizar . --aplicar`, y `doctor`.
 
 ## [1.1.0] — 2026-12-14
 ### Agregado
@@ -38,7 +44,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - La regla `Write(**/specs/*/aprobacion.json)` no tenía efecto (Claude Code solo aplica `Edit(...)` a la edición);
   se elimina y `verificar-plantilla` avisa de reglas así.
 ### Migración desde 1.0.0
-`npx github:CH4RL5/framework-ai@v1.1.0 actualizar . --aplicar`. Agrega la política de modelos a `workspace.json`,
+`npx github:CH4RL5/framework-ai#v1.1.0 actualizar . --aplicar`. Agrega la política de modelos a `workspace.json`,
 el hook de sesión y el cronista. Después, por cada repo, crea sus reglas con
 `node scripts/agregar-repo.mjs … --force` (no sobrescribe reglas existentes) y llénalas. Cierra con `doctor`.
 
