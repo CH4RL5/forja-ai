@@ -10,7 +10,7 @@ Todo lo que dependa de volumen real de datos va como `(sin confirmar: requiere m
 ## Entrada
 - `.revisiones/<id>/diff.patch`, `archivos.txt`, carpeta `../<carpeta>` y brief (incluye la carga
   esperada si el usuario la dio).
-- Lee `../<carpeta>/CLAUDE.md`. Revisa el esquema y los índices existentes antes de opinar sobre consultas.
+- Lee `../<carpeta>/CLAUDE.md` y `.claude/rules/repos/<parte>.md`. Revisa el esquema y los índices existentes antes de opinar sobre consultas.
 
 ## Busca, en este orden
 1. **Consultas:** N+1 (consulta dentro de un bucle o por cada elemento renderizado), `SELECT *` sobre

@@ -42,9 +42,29 @@ test('updateSettings es idempotente y no muta la entrada', () => {
 
 test('updateWorkspace registra el repo y rechaza carpetas duplicadas', () => {
   const w = updateWorkspace({ repos: {} }, BASE);
-  assert.deepEqual(w.repos.backend, { carpeta: 'api', staging: 'staging', prod: 'main', stack: 'NestJS', verificar: 'npm test', repo: '' });
+  assert.deepEqual(w.repos.backend, { carpeta: 'api', staging: 'staging', prod: 'main', stack: 'NestJS', verificar: 'npm test', modelo: '', repo: '' });
   assert.deepEqual(updateWorkspace(w, BASE), w);
   assert.throws(() => updateWorkspace(w, { ...BASE, parte: 'otro' }), UsageError);
+});
+
+test('modelo del implementador: política por defecto, --modelo y nunca el del orquestador', () => {
+  const { parent, ws } = sandbox();
+  try {
+    mkdirSync(join(parent, 'api'));
+    assert.throws(() => run(['--parte', 'backend', '--carpeta', 'api', '--stack', 'N', '--verificar', 'npm test', '--modelo', 'opus'], ws), /modelo del orquestador/);
+    assert.throws(() => run(['--parte', 'backend', '--carpeta', 'api', '--stack', 'N', '--verificar', 'npm test', '--modelo', 'gpt-4'], ws), UsageError);
+    run(['--parte', 'backend', '--carpeta', 'api', '--stack', 'N', '--verificar', 'npm test', '--modelo', 'haiku'], ws);
+    assert.match(readFileSync(join(ws, '.claude/agents/backend.md'), 'utf8'), /^model: haiku$/m);
+    assert.equal(JSON.parse(readFileSync(join(ws, '.claude/workspace.json'), 'utf8')).repos.backend.modelo, 'haiku');
+    // Las reglas del repo no se sobrescriben al regenerar.
+    const reglas = join(ws, '.claude/rules/repos/backend.md');
+    writeFileSync(reglas, '# mías\n');
+    run(['--parte', 'backend', '--carpeta', 'api', '--stack', 'N', '--verificar', 'npm test', '--force'], ws);
+    assert.equal(readFileSync(reglas, 'utf8'), '# mías\n');
+    assert.match(readFileSync(join(ws, '.claude/agents/backend.md'), 'utf8'), /^model: sonnet$/m);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
 });
 
 test('updateClaudeMd agrega una fila una sola vez', () => {
@@ -80,12 +100,17 @@ test('flujo completo: alta de repo y verificación', () => {
       .replace('{{TRACKER}}', 'Jira');
     writeFileSync(join(ws, 'CLAUDE.md'), md);
     assert.ok(check(ws).some((p) => p.includes('falta docs/constitucion.md')));
+    const reglas = join(ws, '.claude', 'rules', 'repos', 'backend.md');
+    assert.match(readFileSync(reglas, 'utf8'), /\*\*Modelo del implementador:\*\* sonnet/);
+    writeFileSync(reglas, readFileSync(reglas, 'utf8').replace(/\{\{[^}\n]*\}\}/g, 'definido'));
     writeFileSync(join(ws, 'docs', 'constitucion.md'), '# Constitución de Demo\n\n## I. Decisiones de producto\nDel usuario.\n');
     assert.deepEqual(check(ws), []);
 
     // Una spec aprobada y después modificada aparece como problema.
     mkdirSync(join(parent, 'web'));
     run(['--parte', 'frontend', '--carpeta', 'web', '--stack', 'Next.js', '--verificar', 'pnpm test'], ws);
+    const reglasWeb = join(ws, '.claude', 'rules', 'repos', 'frontend.md');
+    writeFileSync(reglasWeb, readFileSync(reglasWeb, 'utf8').replace(/\{\{[^}\n]*\}\}/g, 'definido'));
     cpSync(join(ws, 'docs', 'framework', 'ejemplo-spec'), join(ws, 'specs'), { recursive: true });
     const dirSpec = join(ws, 'specs', '001-recuperar-contrasena');
     const ap = construirAprobacion(dirSpec, { por: 'Demo', fecha: '2026-12-14', repos: { backend: {}, frontend: {} } });

@@ -1,3 +1,10 @@
 {
+  "modelos": {
+    "orquestador": "opus",
+    "implementador": "sonnet",
+    "revisor": "sonnet",
+    "cronista": "haiku",
+    "porAgente": {}
+  },
   "repos": {}
 }

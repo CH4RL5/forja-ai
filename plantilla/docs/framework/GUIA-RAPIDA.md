@@ -9,10 +9,11 @@ divide el trabajo; tú apruebas; después los implementadores programan y los re
 ## Primera vez en un proyecto
 ```bash
 node scripts/agregar-repo.mjs --parte backend --carpeta api --stack "NestJS 10" --verificar "npm test"
-npm test && node scripts/verificar-plantilla.mjs
+# llena CLAUDE.md y .claude/rules/repos/backend.md (reglas de ese repo)
+npx github:CH4RL5/framework-ai doctor .   # todo en ✓ antes de empezar
 claude            # acepta el diálogo de confianza
 ```
-Dentro de Claude: `/constitucion` (una vez). Llena los marcadores de `CLAUDE.md`.
+Dentro de Claude: `/constitucion` (una vez).
 
 ## Cada pedido
 | Tú dices o haces | Claude hace | Resultado |
@@ -30,6 +31,28 @@ Dentro de Claude: `/constitucion` (una vez). Llena los marcadores de `CLAUDE.md`
 
 ¿Perdido? `/estado` te dice en qué etapa va cada spec y el siguiente paso.
 
+## Que no se pierda el hilo
+- Al cerrar cada paso, Claude corre `/bitacora`: el agente `cronista` (Haiku) escribe una entrada en
+  `docs/bitacora/` y actualiza `ESTADO.md`. También puedes pedirlo: "anota dónde vamos".
+- Al abrir Claude Code y **después de cada compactación**, el hook de sesión vuelve a cargar `ESTADO.md`
+  y las últimas 3 entradas. Lo que no quedó registrado no se recupera: si una decisión importa, que se anote.
+
+## Modelos
+| Rol | Modelo por defecto |
+|-----|--------------------|
+| Orquestador (tu sesión) | opus |
+| Implementadores y revisores | sonnet (seguridad, spec y pentest con esfuerzo alto) |
+| Cronista | haiku |
+
+Ningún subagente usa el modelo del orquestador: el hook lo bloquea. Para cambiar la política, edita
+`.claude/workspace.json` → `modelos` y corre `node scripts/modelos.mjs --aplicar`. Si Claude Code te avisa
+al iniciar que la sesión no está en opus, usa `/model opus`.
+
+## Reglas por repo
+`.claude/rules/repos/<parte>.md`: convenciones, zonas sensibles con su revisor obligatorio, lo prohibido
+y los contratos con otras partes. Se carga en cada sesión y en cada subagente; manténlo corto. El detalle
+técnico vive en el CLAUDE.md del propio repo.
+
 ## Atajos
 - **Cambio chico o bug claro:** Claude propone nivel *ligero* (solo spec y tareas).
 - **Urgencia en prod:** brief con `Tarea: HOTFIX — motivo`; confirmas y la spec se registra después.
@@ -43,11 +66,15 @@ Dentro de Claude: `/constitucion` (una vez). Llena los marcadores de `CLAUDE.md`
 | "solo los implementadores registrados escriben en los repos" | El orquestador intentó editar código | Delegar con `/delegar` |
 | "push directo a rama protegida" | Push a staging/prod | Rama de trabajo + PR |
 | "archivo de secretos" | Intento de leer `.env` o llaves | Es intencional; da los nombres de variables, nunca los valores |
+| "correría con el modelo del orquestador" | Un subagente iba a usar opus | Que Claude lo invoque con `model: "sonnet"` o use un agente del workspace |
+| "el cronista solo escribe ESTADO.md y docs/bitacora" | El cronista intentó tocar otro archivo | Intencional; lo demás lo hace el orquestador |
 
 ## Comandos útiles
 ```bash
 node scripts/spec.mjs listar                       # specs y su estado
 node scripts/spec.mjs validar 001 --etapa spec     # validar hasta una etapa
+node scripts/modelos.mjs                           # política de modelos y modelo de cada agente
+npx github:CH4RL5/framework-ai doctor .            # diagnóstico completo del workspace
 npx github:CH4RL5/framework-ai actualizar .        # ver qué traería la versión nueva
 npx github:CH4RL5/framework-ai actualizar . --aplicar
 ```

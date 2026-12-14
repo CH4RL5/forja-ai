@@ -16,6 +16,7 @@ Node.js ≥ 20 · Claude Code ≥ 2.1.295 · repos como carpetas hermanas de est
 npm test                                   # pruebas del hook y de los scripts
 node scripts/verificar-plantilla.mjs       # configuración del workspace
 npx github:CH4RL5/framework-ai version .   # versión instalada y disponible
+npx github:CH4RL5/framework-ai doctor .    # diagnóstico del workspace
 npx github:CH4RL5/framework-ai actualizar . [--aplicar]
 ```
 

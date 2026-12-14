@@ -2,6 +2,31 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.1.0] — 2026-12-14
+### Agregado
+- **Política de modelos** en `workspace.json → modelos` (orquestador opus; implementadores y revisores sonnet;
+  cronista haiku). El hook bloquea cualquier subagente cuyo modelo efectivo sea el del orquestador: parámetro
+  `model`, `model:` del agente o modelo heredado de los agentes integrados. `scripts/modelos.mjs` para ver y aplicar.
+- **Cronista** (Haiku) y skill `/bitacora`: una entrada por paso en `docs/bitacora/` y `ESTADO.md` al día. El hook
+  limita su escritura a esos archivos.
+- **Hook `SessionStart`** (`sesion.mjs`): reinyecta `ESTADO.md` y las últimas 3 entradas de la bitácora al iniciar y
+  tras cada compactación; avisa si la sesión no corre con el modelo del orquestador.
+- **Reglas por repo** en `.claude/rules/repos/<parte>.md`, creadas por `agregar-repo` (archivo del proyecto). Los
+  revisores las leen y `/revisar-rama` agrega los revisores obligatorios de sus zonas sensibles.
+- `agregar-repo --modelo` para fijar el modelo de un implementador.
+- `framework-ai doctor`: entorno, versión instalada, configuración, modelos, repos y prueba de los hooks.
+- `CONTRIBUTING.md`, plantilla de PR y `CODEOWNERS`.
+### Cambiado
+- `revisor-seguridad`, `revisor-spec` y `auditor-pentest` pasan de opus a sonnet con `effort: high`.
+- `settings.json` incluye `model: opus`; la actualización agrega claves nuevas del framework sin pisar las del proyecto.
+### Corregido
+- La regla `Write(**/specs/*/aprobacion.json)` no tenía efecto (Claude Code solo aplica `Edit(...)` a la edición);
+  se elimina y `verificar-plantilla` avisa de reglas así.
+### Migración desde 1.0.0
+`npx github:CH4RL5/framework-ai@v1.1.0 actualizar . --aplicar`. Agrega la política de modelos a `workspace.json`,
+el hook de sesión y el cronista. Después, por cada repo, crea sus reglas con
+`node scripts/agregar-repo.mjs … --force` (no sobrescribe reglas existentes) y llénalas. Cierra con `doctor`.
+
 ## [1.0.0] — 2026-12-14
 Primera versión publicada.
 

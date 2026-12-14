@@ -197,3 +197,91 @@ test('CLI: actualizar sin --aplicar no escribe; version informa', async () => {
     rmSync(ws, { recursive: true, force: true });
   }
 });
+
+test('modelos: los agentes se escriben con la política del workspace y nunca con la del orquestador', async () => {
+  const raiz = temp();
+  const ws = join(raiz, 'workspace');
+  try {
+    await main(['instalar', ws], silencio());
+    const s = JSON.parse(leer(ws, SETTINGS));
+    assert.equal(s.model, 'opus');
+    assert.equal(s.hooks.SessionStart.length, 1);
+    assert.match(leer(ws, '.claude/agents/cronista.md'), /^model: haiku$/m);
+    assert.match(leer(ws, '.claude/agents/revisor-seguridad.md'), /^model: sonnet$/m);
+
+    // El proyecto cambia su política: la siguiente actualización la respeta sin marcar conflicto.
+    const wsJson = JSON.parse(leer(ws, '.claude/workspace.json'));
+    wsJson.modelos.porAgente = { 'revisor-seguridad': 'fable' };
+    writeFileSync(join(ws, '.claude/workspace.json'), JSON.stringify(wsJson));
+    const plan = await planificar(ws);
+    assert.equal(plan.acciones.find((a) => a.ruta === '.claude/agents/revisor-seguridad.md').tipo, 'actualizar');
+    aplicar(ws, plan, { version: '9.9.9' });
+    assert.match(leer(ws, '.claude/agents/revisor-seguridad.md'), /^model: fable$/m);
+
+    // El script de modelos del workspace queda en verde.
+    const r = spawnSync(process.execPath, ['scripts/modelos.mjs'], { cwd: ws, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+  } finally {
+    rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('actualizar desde v1.0.0: agrega política de modelos y hook de sesión sin duplicar nada', async () => {
+  const ws = temp();
+  try {
+    await main(['instalar', ws], silencio());
+    // Simula un workspace 1.0.0: sin "modelos", sin model en settings, sin hook de sesión.
+    const wsJson = JSON.parse(leer(ws, '.claude/workspace.json'));
+    delete wsJson.modelos;
+    writeFileSync(join(ws, '.claude/workspace.json'), JSON.stringify(wsJson));
+    const s = JSON.parse(leer(ws, SETTINGS));
+    delete s.model;
+    delete s.hooks.SessionStart;
+    writeFileSync(join(ws, SETTINGS), JSON.stringify(s));
+
+    const plan = await planificar(ws);
+    assert.ok(plan.workspaceSinPolitica);
+    aplicar(ws, plan, { version: '9.9.9' });
+    assert.equal(JSON.parse(leer(ws, '.claude/workspace.json')).modelos.orquestador, 'opus');
+    const s2 = JSON.parse(leer(ws, SETTINGS));
+    assert.equal(s2.model, 'opus');
+    assert.equal(s2.hooks.SessionStart.length, 1);
+    assert.equal(s2.hooks.PreToolUse.flatMap((g) => g.hooks).filter((h) => h.command.includes('guard.mjs')).length, 1);
+
+    // Un "model" elegido por el proyecto no se pisa.
+    s2.model = 'claude-opus-5-5';
+    writeFileSync(join(ws, SETTINGS), JSON.stringify(s2));
+    aplicar(ws, await planificar(ws), { version: '9.9.9' });
+    assert.equal(JSON.parse(leer(ws, SETTINGS)).model, 'claude-opus-5-5');
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('doctor: detecta configuración pendiente y queda en verde con el workspace completo', async () => {
+  const raiz = temp();
+  const ws = join(raiz, 'workspace');
+  try {
+    const { diagnosticar } = await import('../lib/doctor.mjs');
+    assert.ok(diagnosticar(ws, { claudeCmd: 'no-existe' }).some((r) => r.nivel === 'error' && r.tema === 'Framework'));
+    await main(['instalar', ws], silencio());
+    let res = diagnosticar(ws, { claudeCmd: 'no-existe' });
+    assert.ok(res.some((r) => r.nivel === 'error' && r.tema === 'Configuración'), 'marcadores y repos pendientes');
+    assert.ok(res.some((r) => r.tema === 'Hook guard' && r.nivel === 'ok'));
+    assert.ok(res.some((r) => r.tema === 'Hook de sesión' && r.nivel === 'ok'));
+    assert.ok(res.some((r) => r.tema === 'Claude Code' && r.nivel === 'aviso'));
+
+    // Completa el workspace como lo haría el equipo.
+    mkdirSync(join(raiz, 'api', '.git'), { recursive: true });
+    writeFileSync(join(raiz, 'api', 'CLAUDE.md'), '# api\n');
+    spawnSync(process.execPath, ['scripts/agregar-repo.mjs', '--parte', 'backend', '--carpeta', 'api', '--stack', 'N', '--verificar', 'npm test'], { cwd: ws });
+    const llenar = (f) => writeFileSync(join(ws, f), leer(ws, f).replace(/\{\{[^}\n]*\}\}/g, 'definido'));
+    llenar('CLAUDE.md');
+    llenar('.claude/rules/repos/backend.md');
+    writeFileSync(join(ws, 'docs', 'constitucion.md'), '# Constitución\n');
+    res = diagnosticar(ws, { claudeCmd: 'no-existe' });
+    assert.deepEqual(res.filter((r) => r.nivel === 'error'), []);
+  } finally {
+    rmSync(raiz, { recursive: true, force: true });
+  }
+});
