@@ -1,0 +1,14 @@
+{
+  "name": "plantilla-workspace",
+  "private": true,
+  "description": "Workspace de coordinación: orquestador + subagentes implementadores + revisores para Claude Code",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test .claude/hooks/guard.test.mjs .claude/hooks/guard-spec.test.mjs scripts/scripts.test.mjs scripts/spec.test.mjs",
+    "verificar": "node scripts/verificar-plantilla.mjs",
+    "agregar-repo": "node scripts/agregar-repo.mjs",
+    "spec": "node scripts/spec.mjs"
+  }
+}

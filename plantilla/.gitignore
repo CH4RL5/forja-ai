@@ -1,0 +1,8 @@
+# Ajustes personales de Claude Code (no compartidos)
+.claude/settings.local.json
+
+# Los diffs pueden contener datos sensibles copiados del código; los informes sí se versionan
+.revisiones/**/diff.patch
+.revisiones/**/archivos.txt
+
+node_modules/

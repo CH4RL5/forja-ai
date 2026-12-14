@@ -1,0 +1,23 @@
+{
+  "name": "framework-ai",
+  "version": "3.1.0",
+  "description": "Framework spec-driven para Claude Code: orquestador, implementadores por repo y revisores de solo lectura, con políticas impuestas por hook.",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "framework-ai": "bin/framework-ai.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "plantilla",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/instalador.test.mjs && npm --prefix plantilla test"
+  }
+}
