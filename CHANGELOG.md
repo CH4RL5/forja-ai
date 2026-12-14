@@ -2,6 +2,21 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.1.1] — 2026-12-14
+### Corregido
+- **`npx github:CH4RL5/framework-ai …` no hacía nada.** npm invoca el CLI por un enlace en `node_modules/.bin`; la
+  comprobación de "¿soy el script principal?" comparaba esa ruta con la real y fallaba en silencio (salida vacía,
+  código 0). El punto de entrada ahora corre siempre y la lógica vive en `lib/cli.mjs`.
+- **Los hooks podían fallar abiertos.** `guard.mjs` y `sesion.mjs` usaban la misma comprobación: invocados por un
+  enlace, o en Windows con otra mayúscula de unidad, no ejecutaban nada y Claude Code lo tomaba como "permitido".
+  Ahora comparan rutas reales y, en Windows, sin distinguir mayúsculas (`scripts/lib/entrada.mjs`). Lo mismo en
+  los scripts del workspace.
+### Agregado
+- Prueba que empaqueta el framework y lo ejecuta con `npm exec` (lo mismo que `npx`), y prueba del hook invocado
+  por enlace simbólico.
+### Migración desde 1.1.0
+`npx github:CH4RL5/framework-ai@v1.1.1 actualizar . --aplicar`, y `doctor`.
+
 ## [1.1.0] — 2026-12-14
 ### Agregado
 - **Política de modelos** en `workspace.json → modelos` (orquestador opus; implementadores y revisores sonnet;

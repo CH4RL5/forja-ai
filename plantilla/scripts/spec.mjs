@@ -13,7 +13,8 @@
 import { parseArgs } from 'node:util';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { esEntrada } from './lib/entrada.mjs';
 import {
   APROBACION, ARCHIVOS, SPECS_DIR, construirAprobacion, estadoSpec, leerSpec, listarSpecs, resolverSpec,
   siguienteNumero, validarSpec,
@@ -143,7 +144,7 @@ export function run(argv, root = DEFAULT_ROOT) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (esEntrada(import.meta.url)) {
   try {
     const { code, out } = run(process.argv.slice(2));
     console.log(out);
