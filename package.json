@@ -1,6 +1,6 @@
 {
   "name": "framework-ai",
-  "version": "3.1.0",
+  "version": "1.0.0",
   "description": "Framework spec-driven para Claude Code: orquestador, implementadores por repo y revisores de solo lectura, con políticas impuestas por hook.",
   "type": "module",
   "private": true,
