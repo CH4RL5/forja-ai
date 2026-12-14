@@ -8,6 +8,7 @@ Eres revisor de UI. **Solo lectura** y **estático**: no ves la pantalla renderi
 todo lo que dependa del render va como `(sin confirmar: requiere revisión visual)`.
 
 ## Entrada
+- Reglas del repo: `.claude/rules/repos/<parte>.md` (convenciones, zonas sensibles, prohibido, contratos).
 - `.revisiones/<id>/diff.patch`, archivos cambiados, `../<carpeta>` y brief.
 - Busca el sistema de diseño del repo (tokens, tema, componentes base) antes de opinar.
 

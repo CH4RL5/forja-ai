@@ -6,17 +6,20 @@
  *   framework-ai actualizar [destino] [--aplicar] [--forzar]
  *                                                    sin --aplicar solo muestra el plan
  *   framework-ai version [destino]                   versión disponible e instalada
+ *   framework-ai doctor [destino]                    diagnóstico del workspace (entorno, configuración, hooks)
  */
 import { parseArgs } from 'node:util';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LOCK, aplicar, planificar, resumen, version } from '../lib/instalador.mjs';
+import { diagnosticar, formatoDiagnostico } from '../lib/doctor.mjs';
 
 const AYUDA = `Uso:
   framework-ai instalar [destino]                     (por defecto, la carpeta actual)
   framework-ai actualizar [destino] [--aplicar] [--forzar]
   framework-ai version [destino]
+  framework-ai doctor [destino]
 
 Más información: README.md del repo framework-ai.`;
 
@@ -25,7 +28,7 @@ Siguientes pasos:
   cd ${destino}
   node scripts/agregar-repo.mjs --parte <parte> --carpeta <carpeta-hermana> --stack "<stack>" --verificar "<comando>"
   (llena los marcadores de CLAUDE.md)
-  npm test && node scripts/verificar-plantilla.mjs
+  npx github:CH4RL5/framework-ai doctor .
   claude          # acepta el diálogo de confianza y corre /constitucion
 Guía: docs/framework/GUIA-RAPIDA.md`;
 
@@ -71,6 +74,11 @@ export async function main(argv, salida = console) {
       }
       salida.log('\nVerifica: npm test && node scripts/verificar-plantilla.mjs');
       return 0;
+    }
+    case 'doctor': {
+      const res = diagnosticar(positionals[0] ?? '.');
+      salida.log(formatoDiagnostico(res));
+      return res.some((r) => r.nivel === 'error') ? 1 : 0;
     }
     case 'version':
       salida.log(`Disponible: v${v}\nInstalada en ${destino}: ${instalada() ? `v${instalada()}` : 'ninguna'}`);

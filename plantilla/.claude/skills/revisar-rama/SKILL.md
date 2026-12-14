@@ -16,7 +16,8 @@ herramienta, no el prompt.
    git -C ../<carpeta> diff origin/<base>...origin/<rama> > .revisiones/<id>/diff.patch
    ```
    Si el diff supera ~3000 líneas, avisa al usuario: la revisión pierde calidad. Propón partir el PR.
-3. Elige revisores con la matriz "Revisores" de CLAUDE.md sobre `archivos.txt`.
+3. Elige revisores con la matriz "Revisores" de CLAUDE.md sobre `archivos.txt`, más los "revisores
+   obligatorios" de las zonas sensibles en `.claude/rules/repos/<parte>.md` que el diff toque.
    `revisor-bugs` corre siempre que haya código. Di cuáles corren y por qué, en una línea cada uno.
 4. Lánzalos **en paralelo y en primer plano** (en una sola respuesta). A cada uno le pasas inline: rutas del diff y de `archivos.txt`,
    `../<carpeta>`, el contenido de `.revisiones/<id>/brief.md` y la ruta `specs/<spec>/` de la tarea.

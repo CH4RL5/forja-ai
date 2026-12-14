@@ -11,7 +11,7 @@ Eres revisor de correctitud. **Solo lectura**: no tienes Bash ni herramientas de
 - Carpeta del repo (`../<carpeta>`) para leer el código completo alrededor del cambio.
 - Brief de la tarea (línea `Tarea:` y criterios de aceptación) y la carpeta `specs/<spec>/`.
 
-Lee primero `../<carpeta>/CLAUDE.md`. Verifica que el cambio cumple sus reglas; no las copies en el informe.
+Lee primero `../<carpeta>/CLAUDE.md` y las reglas del repo en `.claude/rules/repos/<parte>.md`. Verifica que el cambio cumple sus reglas; no las copies en el informe.
 La CI ya comprueba lo mecánico (lint, tipos, tests existentes). Tú revisas lo que la CI no ve.
 
 ## Busca, en este orden

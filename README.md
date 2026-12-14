@@ -7,7 +7,7 @@
 Levanta requerimientos contigo, los convierte en una spec verificable y solo con tu aprobación<br>
 delega el código a un implementador por repo, con revisores de solo lectura antes de cada PR.
 
-[![Versión](https://img.shields.io/badge/versión-1.0.0-2563eb?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versión-1.1.0-2563eb?style=for-the-badge)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.295-d97757?style=for-the-badge)](https://code.claude.com/docs)
 [![CI](https://img.shields.io/badge/CI-Linux%20%7C%20Windows-6b7280?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
@@ -30,7 +30,10 @@ delega el código a un implementador por repo, con revisores de solo lectura ant
 | ✅ **Criterios verificables** | Cada requisito con criterios de aceptación en formato EARS (`CUANDO … EL SISTEMA DEBE …`) y una prueba por criterio. |
 | 🔒 **Reglas que se cumplen solas** | El hook `guard` protege secretos, ramas protegidas, quién escribe dónde y la compuerta de specs. Falla cerrado. |
 | 🔍 **Revisión antes del PR** | Revisores de solo lectura para bugs, seguridad, migraciones, rendimiento, infraestructura, diseño y specs. |
-| ♻️ **Instalable y actualizable** | Un comando instala; otro actualiza sin tocar los archivos de tu proyecto. |
+| 🧠 **No pierde el hilo** | Un agente en Haiku lleva la bitácora y el estado; tras cada compactación, un hook los vuelve a cargar. |
+| 🎚️ **Modelos separados** | Ningún subagente usa el modelo del orquestador; el hook lo impone, aunque se intente forzar. |
+| 📐 **Reglas por repo** | Convenciones, zonas sensibles, prohibido y contratos de cada repo, cargados en cada sesión y subagente. |
+| ♻️ **Instalable y actualizable** | Un comando instala, otro actualiza sin tocar tu proyecto y `doctor` diagnostica la instalación. |
 
 ## 🔄 Cómo se trabaja
 
@@ -81,7 +84,7 @@ proyectos/
 **1. Instala**
 
 ```bash
-npx github:CH4RL5/framework-ai@v1.0.0 instalar ./mi-workspace
+npx github:CH4RL5/framework-ai@v1.1.0 instalar ./mi-workspace
 ```
 
 <details>
@@ -103,11 +106,15 @@ node scripts/agregar-repo.mjs --parte backend --carpeta api \
   --staging staging --prod main
 ```
 
-**3. Verifica y abre Claude Code**
+**3. Llena las reglas del proyecto y de cada repo**
+
+`CLAUDE.md` (qué es el proyecto) y `.claude/rules/repos/<parte>.md` (convenciones, zonas sensibles, prohibido, contratos).
+
+**4. Diagnostica y abre Claude Code**
 
 ```bash
-npm test && node scripts/verificar-plantilla.mjs
-claude    # acepta el diálogo de confianza y corre /constitucion
+npx github:CH4RL5/framework-ai doctor .   # todo en ✓ antes de empezar
+claude                                    # acepta el diálogo de confianza y corre /constitucion
 ```
 
 > [!NOTE]
@@ -119,7 +126,7 @@ claude    # acepta el diálogo de confianza y corre /constitucion
 ```bash
 npx github:CH4RL5/framework-ai actualizar .             # muestra el plan, no escribe
 npx github:CH4RL5/framework-ai actualizar . --aplicar   # aplica
-npx github:CH4RL5/framework-ai@v1.0.0 actualizar .      # una versión concreta
+npx github:CH4RL5/framework-ai@v1.1.0 actualizar .      # una versión concreta
 ```
 
 | Archivo | Qué pasa al actualizar |
@@ -136,23 +143,71 @@ npx github:CH4RL5/framework-ai@v1.0.0 actualizar .      # una versión concreta
 
 El estado instalado vive en `.claude/framework.lock.json`: súbelo al repo de tu workspace.
 
+## 🎚️ Modelos
+
+| Rol | Modelo | Dónde se define |
+|---|---|---|
+| Orquestador (tu sesión) | `opus` | `workspace.json → modelos.orquestador` (y `settings.json → model`) |
+| Implementadores | `sonnet` | `modelos.implementador`, o por repo con `agregar-repo --modelo` |
+| Revisores y analista | `sonnet` (seguridad, spec y pentest con esfuerzo alto) | `modelos.revisor`, o por agente en `modelos.porAgente` |
+| Cronista | `haiku` | `modelos.cronista` |
+
+> [!IMPORTANT]
+> Ningún subagente puede correr con el modelo del orquestador. El hook calcula el modelo efectivo de cada
+> invocación (parámetro `model` → `model:` del agente → modelo heredado) y bloquea si coincide. Los agentes
+> integrados de Claude Code (general-purpose, Explore, Plan) heredan el modelo de la sesión, así que necesitan `model` explícito.
+
+```bash
+node scripts/modelos.mjs            # muestra la política y el modelo de cada agente
+node scripts/modelos.mjs --aplicar  # escribe en cada agente lo que dice la política
+```
+
+## 🧠 Historial que sobrevive a la compactación
+
+```mermaid
+flowchart LR
+    O[Orquestador cierra un paso] -->|/bitacora| C["cronista (haiku)"]
+    C --> B[("docs/bitacora/<br/>+ ESTADO.md")]
+    K[Compactación o nueva sesión] --> H[[Hook SessionStart]]
+    B --> H
+    H -->|reinyecta estado| O
+```
+
+- El **cronista** escribe una entrada por paso en `docs/bitacora/` (un archivo por entrada, sin conflictos en git) y mantiene `ESTADO.md`. El hook solo le permite escribir ahí.
+- El **hook de sesión** carga `ESTADO.md` y las últimas 3 entradas al abrir Claude Code y justo después de cada compactación. También avisa si la sesión no corre con el modelo del orquestador.
+
+## 📐 Reglas por repo
+
+`agregar-repo` crea `.claude/rules/repos/<parte>.md`, que es archivo del proyecto y el framework nunca sobrescribe:
+
+| Sección | Para qué |
+|---|---|
+| Stack, verificación, ramas, modelo | Datos del registro, para que el orquestador no tenga que adivinar |
+| Convenciones | Lo que el implementador debe respetar |
+| Zonas sensibles | Rutas que exigen un revisor obligatorio en `/revisar-rama` |
+| Prohibido | Una violación es como mínimo un hallazgo **Alto** |
+| Contratos con otras partes | Qué no puede romperse y quién lo consume |
+
+Claude Code las carga en cada sesión y en cada subagente, así que conviene que no pasen de unas 40 líneas.
+
 ## 🤖 Agentes
 
 <details>
-<summary>Ver los 10 agentes y cuándo corre cada uno</summary>
+<summary>Ver los 11 agentes y cuándo corre cada uno</summary>
 
 | Agente | Cuándo | Herramientas | Modelo |
 |---|---|---|---|
 | `<parte>` (uno por repo) | Implementa una tarea de spec aprobada | Todas menos Agent; escribe solo en su carpeta | sonnet |
 | `analista` | Levantamiento y diseño con código existente | Read, Grep, Glob | sonnet |
-| `revisor-spec` | `/especificar`, `/disenar`, `/aprobar` | Read, Grep, Glob | opus |
+| `cronista` | Al cerrar cada paso (`/bitacora`) | Read, Glob, Grep, Write, Edit (solo ESTADO.md y bitácora) | haiku |
+| `revisor-spec` | `/especificar`, `/disenar`, `/aprobar` | Read, Grep, Glob | sonnet · esfuerzo alto |
 | `revisor-bugs` | Siempre que hay código | Read, Grep, Glob | sonnet |
-| `revisor-seguridad` | Auth, tenants, dinero, entradas, IA, logs | Read, Grep, Glob | opus |
+| `revisor-seguridad` | Auth, tenants, dinero, entradas, IA, logs | Read, Grep, Glob | sonnet · esfuerzo alto |
 | `revisor-migraciones` | Esquema, variables de entorno, contratos | Read, Grep, Glob | sonnet |
 | `revisor-rendimiento` | Consultas, listados, jobs, caché | Read, Grep, Glob | sonnet |
 | `revisor-infra` | Docker, CI/CD, IaC, proxy | Read, Grep, Glob | sonnet |
 | `revisor-diseno` | UI, estilos, textos | Read, Grep, Glob | sonnet |
-| `auditor-pentest` | Periódico, repo completo | Read, Grep, Glob, WebSearch | opus |
+| `auditor-pentest` | Periódico, repo completo | Read, Grep, Glob, WebSearch | sonnet · esfuerzo alto |
 
 </details>
 
@@ -162,18 +217,26 @@ El estado instalado vive en `.claude/framework.lock.json`: súbelo al repo de tu
 <summary>Ver estructura</summary>
 
 ```text
-bin/framework-ai.mjs     CLI: instalar · actualizar · version
-lib/instalador.mjs       plan de instalación y actualización, fusión de settings, lock
+bin/framework-ai.mjs     CLI: instalar · actualizar · version · doctor
+lib/instalador.mjs       plan de instalación y actualización, fusión de settings, modelos, lock
+lib/doctor.mjs           diagnóstico de un workspace
 test/                    pruebas del instalador
 plantilla/               lo que se instala en cada workspace (con sus propias pruebas)
-├── .claude/             rules/framework · hooks · skills · agents · settings.json
-├── scripts/             spec (CLI + lib) · agregar-repo · verificar-plantilla
-├── plantillas/          spec · constitución · brief · agente implementador
+├── .claude/             rules/framework · hooks (guard, sesion) · skills · agents · settings.json
+├── scripts/             spec · modelos · agregar-repo · verificar-plantilla (+ lib)
+├── plantillas/          spec · constitución · brief · agente implementador · reglas de repo
 └── docs/framework/      GUIA-RAPIDA · ARQUITECTURA · ejemplo-spec
 CHANGELOG.md
 ```
 
 </details>
+
+## 👥 Para el equipo
+
+- **Workspace compartido en git:** sube todo menos `.claude/settings.local.json` y los diffs de `.revisiones/` (ya están en el `.gitignore`). Sube `.claude/framework.lock.json`.
+- **Cada persona** corre `doctor` al clonar el workspace y abre Claude Code con `/model opus`.
+- **Cambios al framework:** por PR a este repo; ver [CONTRIBUTING.md](CONTRIBUTING.md). Los cambios al hook requieren revisión de quien aparece en CODEOWNERS.
+- **Actualizar los workspaces:** después de cada release, `npx github:CH4RL5/framework-ai@vX.Y.Z actualizar . --aplicar` y luego `doctor`.
 
 ## 🛠️ Desarrollo del framework
 

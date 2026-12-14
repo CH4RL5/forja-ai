@@ -13,6 +13,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SPECS_DIR, estadoSpec, listarSpecs, validarSpec } from './lib/spec.mjs';
+import { familia, leerPolitica, modeloPara, problemasPolitica } from './lib/modelos.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'plantillas', '.revisiones', 'specs']);
@@ -65,6 +66,18 @@ export function check(root = DEFAULT_ROOT) {
       }
       if (hook.hooks?.[0]?.onFailure !== 'block') problems.push('settings.json: el hook debe llevar "onFailure": "block" (si no, un fallo del hook deja pasar la llamada)');
     }
+    for (const k of ['allow', 'ask', 'deny']) {
+      for (const regla of s.permissions?.[k] ?? []) {
+        if (/^(Write|MultiEdit|NotebookEdit)\(/.test(regla)) problems.push(`settings.json: la regla ${k} "${regla}" no tiene efecto; usa Edit(...) (cubre todas las herramientas de edición)`);
+      }
+    }
+    const politicaSettings = leerPolitica(root);
+    if (s.model && familia(s.model) !== familia(politicaSettings.orquestador)) {
+      problems.push(`settings.json: model "${s.model}" no coincide con modelos.orquestador "${politicaSettings.orquestador}"`);
+    }
+    if (!(s.hooks?.SessionStart ?? []).some((g) => (g.hooks ?? []).some((h) => /sesion\.mjs/.test(h.command ?? '')))) {
+      problems.push('settings.json: falta el hook SessionStart (sesion.mjs) que reinyecta el estado tras compactar');
+    }
     if (!s.permissions?.additionalDirectories?.length) problems.push('settings.json: no hay repos en additionalDirectories (usa scripts/agregar-repo.mjs)');
   } catch (err) {
     problems.push(`settings.json inválido: ${err.message}`);
@@ -76,6 +89,7 @@ export function check(root = DEFAULT_ROOT) {
   } catch (err) {
     problems.push(`.claude/workspace.json inválido o ausente: ${err.message}`);
   }
+  const politica = leerPolitica(root);
   const agentsDir = join(root, '.claude', 'agents');
   for (const [name, repo] of Object.entries(repos)) {
     if (!existsSync(join(agentsDir, `${name}.md`))) problems.push(`workspace.json: el repo "${name}" no tiene agents/${name}.md`);
@@ -87,10 +101,20 @@ export function check(root = DEFAULT_ROOT) {
     if (!fm) { problems.push(`agents/${f}: sin frontmatter`); continue; }
     if (fm.name !== stem) problems.push(`agents/${f}: name "${fm.name}" no coincide con el archivo`);
     if (!fm.description) problems.push(`agents/${f}: sin description`);
-    if (!(stem in repos) && (!fm.tools || /\b(Bash|PowerShell|Edit|Write|NotebookEdit|Agent)\b/.test(fm.tools))) {
-      problems.push(`agents/${f}: un agente de solo lectura debe declarar tools sin Bash/PowerShell/Edit/Write/Agent`);
+    const prohibidas = stem === 'cronista' ? /\b(Bash|PowerShell|NotebookEdit|Agent)\b/ : /\b(Bash|PowerShell|Edit|Write|NotebookEdit|Agent)\b/;
+    if (!(stem in repos) && (!fm.tools || prohibidas.test(fm.tools))) {
+      problems.push(`agents/${f}: un agente que no implementa debe declarar tools sin Bash/PowerShell${stem === 'cronista' ? '' : '/Edit/Write'}/Agent`);
+    }
+    // Modelos: explícito, nunca el del orquestador, y el que asigna la política.
+    if (!fm.model || fm.model === 'inherit') problems.push(`agents/${f}: sin "model" explícito (heredaría el del orquestador)`);
+    else {
+      if (familia(fm.model) === familia(politica.orquestador)) problems.push(`agents/${f}: usa el modelo del orquestador (${fm.model})`);
+      const esperado = modeloPara(stem, politica, repos);
+      if (familia(fm.model) !== familia(esperado)) problems.push(`agents/${f}: model "${fm.model}" ≠ política "${esperado}" (corre node scripts/modelos.mjs --aplicar)`);
     }
   }
+  for (const p of problemasPolitica(politica, repos)) problems.push(`workspace.json: ${p}`);
+  if (!existsSync(join(agentsDir, 'cronista.md'))) problems.push('falta el agente cronista (historial del workspace)');
   if (Object.keys(repos).length === 0) problems.push('no hay agentes implementadores (usa scripts/agregar-repo.mjs)');
 
   const skillsDir = join(root, '.claude', 'skills');

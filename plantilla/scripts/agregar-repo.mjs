@@ -6,16 +6,19 @@
  *  - registra el repo en .claude/workspace.json (el hook lee de ahí las ramas protegidas
  *    y la carpeta donde ese agente puede escribir)
  *  - agrega la fila en la tabla de repos de CLAUDE.md
+ *  - crea .claude/rules/repos/<parte>.md (reglas del repo) si no existe; nunca lo sobrescribe
+ *  - el implementador usa el modelo de --modelo o el de modelos.implementador (nunca el del orquestador)
  *
  * Uso:
  *   node scripts/agregar-repo.mjs --parte backend --carpeta api --stack "NestJS 10 + Postgres 16" \
- *     --verificar "npm run typecheck && npm test" [--repo org/api] [--staging staging] [--prod main] [--force]
+ *     --verificar "npm run typecheck && npm test" [--repo org/api] [--staging staging] [--prod main] [--modelo sonnet] [--force]
  */
 import { parseArgs } from 'node:util';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hash } from './lib/spec.mjs';
+import { ALIAS, familia, leerPolitica } from './lib/modelos.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GIT_READ = ['status', 'diff', 'log', 'show', 'branch', 'fetch'];
@@ -54,11 +57,35 @@ export function renderAgent(template, opts) {
     RAMA_STAGING: opts.staging,
     RAMA_PROD: opts.prod,
     CMD_VERIFICAR: opts.verificar,
+    MODELO: opts.modelo || 'sonnet',
   };
   const out = template.replace(/\{\{([A-Z_]+)\}\}/g, (m, key) => (key in values ? values[key] : m));
   const leftover = out.match(/\{\{[A-Z_]+\}\}/g);
   if (leftover) throw new Error(`La plantilla del agente tiene marcadores sin valor: ${[...new Set(leftover)].join(', ')}`);
   return out;
+}
+
+/** Reglas del repo: sustituye solo los datos conocidos; el resto de marcadores los llena el equipo. */
+export function renderReglas(template, opts) {
+  const values = {
+    PARTE: opts.parte,
+    CARPETA: opts.carpeta,
+    STACK: opts.stack,
+    RAMA_STAGING: opts.staging,
+    RAMA_PROD: opts.prod,
+    CMD_VERIFICAR: opts.verificar,
+    MODELO: opts.modelo,
+  };
+  return template.replace(/\{\{([A-Z_]+)\}\}/g, (m, key) => (key in values ? values[key] : m));
+}
+
+export function validarModelo(modelo, politica) {
+  if (!ALIAS.includes(modelo) && !/^claude-[a-z0-9.-]+$/.test(modelo)) {
+    throw new UsageError(`--modelo: usa un alias (${ALIAS.join(', ')}) o un ID claude-….`);
+  }
+  if (familia(modelo) === familia(politica.orquestador)) {
+    throw new UsageError(`--modelo ${modelo} es el modelo del orquestador; los subagentes usan otro.`);
+  }
 }
 
 export function updateSettings(settings, opts) {
@@ -87,6 +114,7 @@ export function updateWorkspace(workspace, opts) {
     prod: opts.prod,
     stack: opts.stack,
     verificar: opts.verificar,
+    modelo: opts.modelo || '',
     repo: opts.repo || '',
   };
   return w;
@@ -120,11 +148,15 @@ export function run(argv, root = DEFAULT_ROOT) {
       repo: { type: 'string', default: '' },
       staging: { type: 'string', default: 'staging' },
       prod: { type: 'string', default: 'main' },
+      modelo: { type: 'string', default: '' },
       force: { type: 'boolean', default: false },
     },
     strict: true,
   });
   validate(values);
+  const politica = leerPolitica(root);
+  values.modelo = values.modelo || politica.implementador;
+  validarModelo(values.modelo, politica);
 
   const workspacePath = join(root, '.claude', 'workspace.json');
   const workspace = existsSync(workspacePath) ? JSON.parse(readFileSync(workspacePath, 'utf8')) : { repos: {} };
@@ -150,9 +182,19 @@ export function run(argv, root = DEFAULT_ROOT) {
   writeFileSync(settingsPath, `${JSON.stringify(settings, null, 2)}\n`);
   writeFileSync(claudeMdPath, claudeMd);
 
+  const reglasPath = join(root, '.claude', 'rules', 'repos', `${values.parte}.md`);
+  const plantillaReglas = join(root, 'plantillas', 'reglas-repo.md');
+  let reglasCreadas = false;
+  if (!existsSync(reglasPath) && existsSync(plantillaReglas)) {
+    mkdirSync(dirname(reglasPath), { recursive: true });
+    writeFileSync(reglasPath, renderReglas(readFileSync(plantillaReglas, 'utf8'), values));
+    reglasCreadas = true;
+  }
+
   const warnings = [];
   if (!existsSync(join(root, '..', values.carpeta))) warnings.push(`../${values.carpeta} no existe todavía.`);
   else if (!existsSync(join(root, '..', values.carpeta, 'CLAUDE.md'))) warnings.push(`../${values.carpeta}/CLAUDE.md no existe: el agente lo necesita como fuente de verdad.`);
+  if (reglasCreadas) warnings.push(`llena .claude/rules/repos/${values.parte}.md (convenciones, zonas sensibles, prohibido, contratos).`);
   return { agentPath, warnings };
 }
 

@@ -8,6 +8,8 @@
 - Los revisores corren en primer plano y en paralelo. Ninguno tiene Bash, edición ni puede lanzar
   otros agentes.
 - Antecedentes reales del proyecto para seguridad: `docs/antecedentes-seguridad.md`.
+- Reglas de cada repo (convenciones, zonas sensibles con revisor obligatorio, prohibido, contratos):
+  `.claude/rules/repos/<parte>.md`. Una violación de "Prohibido" es al menos Alta.
 
 ## Severidad (común a todos los revisores)
 | Nivel | Criterio | Efecto |

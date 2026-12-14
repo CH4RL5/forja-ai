@@ -21,6 +21,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { APROBACION, SPECS_DIR, buscarTarea, estadoSpec } from '../../scripts/lib/spec.mjs';
+import { familia, leerPolitica, modeloEfectivo } from '../../scripts/lib/modelos.mjs';
 
 export const DEFAULT_PROTECTED = ['main', 'master', 'staging', 'prod', 'production'];
 
@@ -56,7 +57,7 @@ export function loadContext(env = process.env) {
   } catch {
     // Sin workspace.json: aplican solo las ramas protegidas por defecto.
   }
-  return { env, root, repos };
+  return { env, root, repos, politica: leerPolitica(root) };
 }
 
 export function protectedBranches(ctx) {
@@ -303,6 +304,14 @@ export function evaluateWriteScope(input, ctx) {
   if (typeof raw !== 'string' || raw === '') return pass();
   const target = resolve(input.cwd || ctx.root, raw);
 
+  // El cronista va primero: no tiene ninguna exención (ni temporales).
+  if (input.agent_type === 'cronista') {
+    const rel = relative(ctx.root, target).split(/[\\/]/).join('/');
+    return rel === 'ESTADO.md' || /^docs\/bitacora\/[^/]+\.md$/.test(rel)
+      ? pass()
+      : deny('el cronista solo escribe ESTADO.md y docs/bitacora/*.md.');
+  }
+
   // Archivos propios de Claude Code (planes, memoria) y temporales: siempre permitidos.
   if (isInside(join(homedir(), '.claude'), target) || isInside(tmpdir(), target)) return pass();
 
@@ -323,7 +332,29 @@ export function evaluateWriteScope(input, ctx) {
 const TAREA_RE = /^Tarea:\s*(?:specs\/)?(\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*)#(T-\d{2,})\s*$/m;
 const FLUJO = '/levantar → /especificar → /disenar → /desglosar → /aprobar → /delegar';
 
+/** Ningún subagente corre con el modelo del orquestador (política en workspace.json → modelos). */
+export function evaluateAgentModel(input, ctx) {
+  const ti = input.tool_input ?? {};
+  if (!ctx.politica) return pass();
+  const orq = familia(ctx.politica.orquestador);
+  const efectivo = modeloEfectivo({
+    subagentType: ti.subagent_type ?? 'general-purpose',
+    modeloParametro: ti.model,
+    root: ctx.root,
+    politica: ctx.politica,
+  });
+  if (efectivo !== orq) return pass();
+  const sugerido = ctx.politica.revisor ?? 'sonnet';
+  return deny(
+    ti.model
+      ? `el modelo "${ti.model}" es el del orquestador; los subagentes usan otro. Quita el parámetro model o usa "${sugerido}".`
+      : `el agente "${ti.subagent_type ?? 'general-purpose'}" correría con el modelo del orquestador (${ctx.politica.orquestador}). Invócalo con model: "${sugerido}" o usa un agente del workspace.`,
+  );
+}
+
 export function evaluateAgent(input, ctx) {
+  const modelo = evaluateAgentModel(input, ctx);
+  if (modelo.decision === 'deny') return modelo;
   const ti = input.tool_input ?? {};
   const tipo = ti.subagent_type;
   if (!tipo || !ctx.repos?.[tipo]) return pass(); // solo los implementadores registrados escriben código

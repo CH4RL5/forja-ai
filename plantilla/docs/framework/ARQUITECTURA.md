@@ -9,7 +9,11 @@
 | Reglas | `.claude/rules/framework/` | Se cargan solas en cada sesión: orquestación, flujo spec-driven, revisiones, seguridad |
 | Skills | `.claude/skills/` | Pasos del flujo (`/levantar` … `/cerrar`) |
 | Agentes | `.claude/agents/` | Implementador por repo (generado), `analista`, `revisor-*`, `auditor-pentest` |
-| Hook | `.claude/hooks/guard.mjs` | Política ejecutable: secretos, push, historia, quién escribe dónde, compuerta de specs |
+| Hook `guard` | `.claude/hooks/guard.mjs` | Política ejecutable: secretos, push, historia, quién escribe dónde, compuerta de specs, modelo de cada subagente |
+| Hook de sesión | `.claude/hooks/sesion.mjs` | Al iniciar y tras compactar: reinyecta ESTADO.md y la bitácora; avisa si el modelo no es el del orquestador |
+| Cronista | `.claude/agents/cronista.md` + `/bitacora` | Haiku; escribe la bitácora y mantiene ESTADO.md |
+| Reglas por repo | `.claude/rules/repos/<parte>.md` | Convenciones, zonas sensibles, prohibido y contratos de cada repo |
+| Política de modelos | `workspace.json` → `modelos` + `scripts/modelos.mjs` | Qué modelo usa cada rol; nunca el del orquestador en un subagente |
 | CLI de specs | `scripts/spec.mjs` + `scripts/lib/spec.mjs` | Crear, validar, listar y aprobar specs |
 | Registro | `.claude/workspace.json` | Repos, carpetas, ramas protegidas, stack y verificación de cada implementador |
 | Lock | `.claude/framework.lock.json` | Versión instalada y hash de cada archivo del framework |
@@ -17,7 +21,7 @@
 ## Qué es del framework y qué es del proyecto
 | Del framework (se actualiza) | Del proyecto (nunca se toca) |
 |------------------------------|------------------------------|
-| `.claude/rules/framework/`, `.claude/hooks/`, `.claude/skills/`, agentes `analista`, `revisor-*`, `auditor-pentest`, `scripts/`, `plantillas/`, `docs/framework/`, `package.json` | `CLAUDE.md`, `ESTADO.md`, `LEDGER.md`, `README.md`, `specs/`, `docs/constitucion.md`, `docs/adr/`, `docs/antecedentes-seguridad.md`, `.claude/workspace.json`, `.claude/settings.local.json` |
+| `.claude/rules/framework/`, `.claude/hooks/`, `.claude/skills/`, agentes `analista`, `revisor-*`, `auditor-pentest`, `scripts/`, `plantillas/`, `docs/framework/`, `package.json` | `CLAUDE.md`, `ESTADO.md`, `LEDGER.md`, `README.md`, `specs/`, `docs/constitucion.md`, `docs/adr/`, `docs/antecedentes-seguridad.md`, `docs/bitacora/`, `.claude/rules/repos/`, `.claude/workspace.json`, `.claude/settings.local.json` |
 
 `settings.json` se fusiona: el framework mantiene sus reglas y su hook; tus reglas, otros hooks y
 `additionalDirectories` se conservan. Los agentes implementadores se regeneran desde la plantilla si
@@ -31,6 +35,12 @@ actualización lo detecta y deja la versión nueva como `*.framework-nuevo` para
 
 | Decisión | Por qué | Costo |
 |----------|---------|-------|
+| **Modelo del orquestador prohibido en subagentes, impuesto por hook** | El `model:` del agente no basta: el parámetro `model` de la invocación tiene prioridad y los agentes integrados heredan el modelo de la sesión. El hook calcula el modelo efectivo y bloquea. | Los agentes integrados (general-purpose, Explore, Plan) necesitan `model` explícito; la primera vez Claude recibe un bloqueo y reintenta. |
+| **Sonnet en todos los subagentes; esfuerzo alto en los críticos** | Costo moderado y disponible en cualquier plan. Decisión del usuario (2026-12-14). | El revisor usa la misma familia que el implementador. Para más independencia: `porAgente` → `fable` en los críticos. |
+| **Reinyección de estado con `SessionStart` (filtro `compact`)** | Un agente que escribe el estado no evita que el orquestador lo pierda al compactar; el hook lo vuelve a cargar justo después. | Unos 2-8 mil caracteres de contexto por sesión. Depende de que el estado se haya registrado. |
+| **Cronista en Haiku con escritura limitada por hook** | Barato y suficiente para resumir lo que el orquestador le pasa. Solo escribe `ESTADO.md` y entradas nuevas de bitácora. | No ve la conversación: registra lo que el orquestador le resume. |
+| **Bitácora en un archivo por entrada** | Varias personas sobre el mismo workspace en git, sin conflictos de merge. | Muchos archivos pequeños; la sesión solo carga los últimos 3. |
+| **Reglas por repo en `.claude/rules/repos/`** | Claude Code las carga solas en la sesión y en los subagentes, sin depender de que el prompt pida leerlas. | Se cargan siempre: hay que mantenerlas cortas. |
 | **Hook `guard.mjs`** además de `permissions` | La documentación de permisos lo dice: una regla `Bash(git push *)` no cubre `git -C . push`, ni `bash -c '…'`, y no es una frontera de seguridad. El hook interpreta el comando completo, incluidos `bash -c`, `eval`, `$(…)`, envoltorios (`timeout`, `env`) y PowerShell. | Un proceso Node por llamada a herramienta (~30-50 ms). Falsos positivos ocasionales (p. ej. `echo ".env" >> .gitignore`, o un script que usa una variable local `$token`). |
 | **`onFailure: "block"`** en el hook | Por defecto un hook que truena o agota el timeout **deja pasar** la llamada. | Si Node no está en el PATH, toda herramienta cubierta queda bloqueada hasta arreglarlo (es lo deseado). |
 | **Alcance de escritura por agente** (campo `agent_type` del hook) | "El orquestador no escribe código" y "cada implementador solo en su carpeta" dejan de ser solo texto. | Un arreglo de una línea también pasa por un implementador. Solo cubre Edit/Write, no escrituras por Bash. |
@@ -60,6 +70,9 @@ Lo que el hook **no** cubre:
 - `git push` sin refspec estando en una rama protegida: lo **pregunta** pero no lo bloquea (requeriría consultar git en cada llamada).
 - Escrituras a los repos hechas por Bash/PowerShell (`sed -i`, `>`), y alias de git definidos en la config.
 - Herramientas MCP (tracker, BD): se controlan con `permissions`, no con este hook.
+- El modelo de la sesión: `settings.json → model` es solo la selección inicial y se cambia con `/model`.
+  El hook de sesión avisa al iniciar, pero un `/model` a mitad de sesión no se detecta.
+- Que el orquestador llame al cronista: es una regla, no un hook. Si no se registra, tras compactar no se recupera.
 - Los prompts `ask` necesitan a alguien que responda: no uses `bypassPermissions` ni `dontAsk` con este framework.
 - La compuerta spec-driven solo cubre la delegación a implementadores registrados. Si alguien rodea el
   hook escribiendo código por Bash, o un script escribe `aprobacion.json` (`node -e …`), no se detecta.
@@ -83,7 +96,7 @@ Windows: el hook cubre la herramienta `PowerShell` además de `Bash`, y el coman
 
 ## Pruebas
 ```bash
-npm test                              # 28 pruebas: hook (seguridad y compuerta de specs), validador de specs, scripts
+npm test                              # hook (seguridad, specs, modelos, sesión), validador de specs, scripts
 node scripts/spec.mjs validar 001     # una spec concreta
 node scripts/verificar-plantilla.mjs  # lint de la configuración del workspace
 ```
@@ -100,3 +113,6 @@ Pruebas manuales recomendadas tras la adopción (E2E del framework):
 7. Pide "agrega un botón de exportar a CSV" → Claude debe empezar con `/levantar`, no con código.
 8. Pide delegar al implementador sin spec → el hook debe bloquearlo citando el flujo.
 9. Aprueba una spec, edita una línea de su spec.md e intenta `/delegar` → debe bloquearse por cambio tras aprobar.
+10. Pide "lanza un agente general-purpose para buscar X" sin modelo → el hook debe bloquearlo y Claude reintentar con `model: "sonnet"`.
+11. Corre `/bitacora`, luego `/compact`, y pregunta "¿en qué íbamos?" → debe responder con lo registrado en ESTADO.md y la bitácora.
+12. Abre la sesión con `/model sonnet` y reinicia → al iniciar, Claude debe avisarte que el orquestador debería ir en opus.

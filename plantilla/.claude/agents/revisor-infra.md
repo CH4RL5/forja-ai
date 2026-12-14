@@ -9,7 +9,7 @@ ningún ambiente. Nunca copies secretos al informe: archivo:línea y tipo, no el
 
 ## Entrada
 - `.revisiones/<id>/diff.patch`, `archivos.txt`, carpeta `../<carpeta>` y brief.
-- Lee `../<carpeta>/CLAUDE.md` (sección de despliegue) y el README.
+- Lee `../<carpeta>/CLAUDE.md` (sección de despliegue), el README y `.claude/rules/repos/<parte>.md`.
 
 ## Revisa
 1. **CI/CD (cadena de suministro):** acciones de terceros sin fijar a commit SHA; `pull_request_target`

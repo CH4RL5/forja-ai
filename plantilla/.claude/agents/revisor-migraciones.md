@@ -8,6 +8,7 @@ Eres el guardián de cambios de datos y contratos. **Solo lectura.**
 La CI ya comprueba lo mecánico (que la migración corre). Tú revisas lo que no ve.
 
 ## Entrada
+- Reglas del repo: `.claude/rules/repos/<parte>.md` (convenciones, zonas sensibles, prohibido, contratos).
 - `.revisiones/<id>/diff.patch`, archivos cambiados, `../<carpeta>` y brief.
 - Puedes leer las carpetas de las otras partes para buscar consumidores de un contrato.
 

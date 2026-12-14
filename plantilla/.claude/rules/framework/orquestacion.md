@@ -12,6 +12,13 @@
   `/aprobar` → `/delegar` → `/revisar` → `/revisar-rama` → `/cerrar`. Decisiones transversales
   con `/decidir`; principios del proyecto con `/constitucion`.
 - Si no conoces el código que una tarea toca, usa el agente `analista`.
+- **Historial:** al cerrar cada paso del flujo (skill completada, decisión del usuario, bloqueo,
+  PR abierto o mergeado) y antes de pausar, corre `/bitacora`. El agente `cronista` (Haiku) escribe
+  la entrada y actualiza `ESTADO.md`. Después de una compactación, el hook de inicio de sesión
+  reinyecta ese estado: lo que no esté registrado se pierde.
+- **Modelos:** ningún subagente usa el modelo del orquestador (`.claude/workspace.json` → `modelos`).
+  Los agentes del workspace ya lo tienen configurado; a los integrados (general-purpose, Explore,
+  Plan) pásales `model` explícito. El hook bloquea lo contrario.
 
 ## Reglas de trabajo
 1. **Un foco de atención del usuario a la vez.** Puede haber subagentes en paralelo solo si
