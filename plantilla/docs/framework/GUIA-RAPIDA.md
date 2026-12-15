@@ -7,13 +7,13 @@ Nada se programa sin una spec aprobada por ti. Claude te entrevista, escribe la 
 divide el trabajo; tú apruebas; después los implementadores programan y los revisores revisan.
 
 ## Primera vez en un proyecto
-```bash
-node scripts/agregar-repo.mjs --parte backend --carpeta api --stack "NestJS 10" --verificar "npm test"
-# llena CLAUDE.md y .claude/rules/repos/backend.md (reglas de ese repo)
-npx github:CH4RL5/framework-ai doctor .   # todo en ✓ antes de empezar
-claude            # acepta el diálogo de confianza
-```
-Dentro de Claude: `/constitucion` (una vez).
+1. `claude` en el workspace y acepta el diálogo de confianza.
+2. `/agregar-repo`: detecta los repos hermanos, te pregunta lo dudoso, los registra y redacta sus reglas.
+   Para un repo que aún no está clonado, dale la URL y lo clona junto al workspace (con tu permiso).
+3. Reinicia la sesión (los agentes nuevos se cargan al iniciar), llena `CLAUDE.md` y corre `/constitucion`.
+4. `npx github:CH4RL5/framework-ai doctor .` → todo en ✓.
+
+Para agregar un repo después, otra vez `/agregar-repo <carpeta>`.
 
 ## Cada pedido
 | Tú dices o haces | Claude hace | Resultado |

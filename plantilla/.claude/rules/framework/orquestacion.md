@@ -12,6 +12,8 @@
   `/aprobar` → `/delegar` → `/revisar` → `/revisar-rama` → `/cerrar`. Decisiones transversales
   con `/decidir`; principios del proyecto con `/constitucion`.
 - Si no conoces el código que una tarea toca, usa el agente `analista`.
+- Repos nuevos: `/agregar-repo`. Nunca edites a mano `workspace.json`, los agentes implementadores ni la
+  tabla de repos de CLAUDE.md.
 - **Historial:** al cerrar cada paso del flujo (skill completada, decisión del usuario, bloqueo,
   PR abierto o mergeado) y antes de pausar, corre `/bitacora`. El agente `cronista` (Haiku) escribe
   la entrada y actualiza `ESTADO.md`. Después de una compactación, el hook de inicio de sesión

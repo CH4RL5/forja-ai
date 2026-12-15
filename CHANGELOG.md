@@ -2,6 +2,22 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.2.0] — 2026-12-14
+### Agregado
+- **`/agregar-repo` dentro de Claude Code.** Detecta las carpetas hermanas con git sin registrar, propone por cada
+  una parte, stack, gestor de paquetes, comando de verificación, ramas de staging/prod y remoto; pregunta lo
+  dudoso; registra con `agregar-repo` (con confirmación) y redacta `.claude/rules/repos/<parte>.md` a partir del
+  CLAUDE.md y README del repo. Puede clonar un repo que falte (con confirmación).
+- **`scripts/detectar-repo.mjs`**: la detección es determinista y solo lee archivos (`.git/config`, refs,
+  `package.json`, lockfiles, `pyproject`, `go.mod`, `composer.json`, `pubspec`, `Cargo.toml`); no ejecuta git, npm
+  ni nada del repo. Lo que no puede deducir lo devuelve como dudas.
+### Cambiado
+- `agregar-repo` reserva también los nombres `analista` y `cronista`.
+- `instalar` y la documentación indican `/agregar-repo` como el paso para registrar repos; el comando manual
+  queda como alternativa.
+### Migración desde 1.1.x
+`npx github:CH4RL5/framework-ai#v1.2.0 actualizar . --aplicar`. Sin cambios en archivos del proyecto.
+
 ## [1.1.2] — 2026-12-14
 ### Corregido
 - **La documentación indicaba la versión con `@` en lugar de `#`** (en la forma `github:dueño/repo` + `@vX.Y.Z`). Para paquetes de GitHub

@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test .claude/hooks/guard.test.mjs .claude/hooks/guard-spec.test.mjs .claude/hooks/modelos-sesion.test.mjs scripts/scripts.test.mjs scripts/spec.test.mjs scripts/entrada.test.mjs",
+    "test": "node --test .claude/hooks/guard.test.mjs .claude/hooks/guard-spec.test.mjs .claude/hooks/modelos-sesion.test.mjs scripts/scripts.test.mjs scripts/spec.test.mjs scripts/entrada.test.mjs scripts/detectar-repo.test.mjs",
     "verificar": "node scripts/verificar-plantilla.mjs",
     "agregar-repo": "node scripts/agregar-repo.mjs",
     "spec": "node scripts/spec.mjs",

@@ -11,9 +11,12 @@
       "Bash(node scripts/verificar-plantilla.mjs *)",
       "Bash(node scripts/spec.mjs validar *)",
       "Bash(node scripts/spec.mjs listar)",
-      "Bash(node scripts/spec.mjs nueva *)"
+      "Bash(node scripts/spec.mjs nueva *)",
+      "Bash(node scripts/detectar-repo.mjs *)"
     ],
     "ask": [
+      "Bash(git clone *)",
+      "Bash(node scripts/agregar-repo.mjs *)",
       "Bash(node scripts/spec.mjs implementada *)",
       "Bash(node scripts/spec.mjs aprobar *)",
       "Bash(git push *)",

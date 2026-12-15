@@ -35,8 +35,8 @@ export function validate(opts) {
   if (!/^[a-z][a-z0-9-]{1,39}$/.test(opts.parte)) {
     throw new UsageError('--parte: minúsculas, números y guiones; empieza con letra; 2-40 caracteres.');
   }
-  if (opts.parte.startsWith('revisor-') || opts.parte.startsWith('auditor-')) {
-    throw new UsageError('--parte no puede empezar con "revisor-" ni "auditor-" (reservado).');
+  if (opts.parte.startsWith('revisor-') || opts.parte.startsWith('auditor-') || ['analista', 'cronista'].includes(opts.parte)) {
+    throw new UsageError('--parte: "revisor-*", "auditor-*", "analista" y "cronista" están reservados para agentes del framework.');
   }
   if (!/^[A-Za-z0-9._-]+$/.test(opts.carpeta) || ['.', '..'].includes(opts.carpeta)) {
     throw new UsageError('--carpeta: solo el nombre de la carpeta hermana, sin rutas.');
