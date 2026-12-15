@@ -2,6 +2,25 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.2.1] — 2026-12-14
+### Documentación
+- Documentación reorganizada en `docs/framework/` con índice, ruta de navegación y la misma estructura en todas las páginas:
+  - `README.md`: índice, mapa del framework y glosario.
+  - `GUIA-RAPIDA.md`: primeros pasos, cada pedido de principio a fin, las 14 skills y comandos.
+  - `SPEC-DRIVEN.md` (nueva): etapas, niveles, criterios EARS con ejemplos, validación, aprobación y control de cambios.
+  - `CONFIGURACION.md` (nueva): modelos, reglas por repo, revisores, producción, tracker, skills propias y plugins de terceros.
+  - `ARQUITECTURA.md`: decisiones agrupadas por tema, diagrama de cómo decide el hook, límites con su mitigación y verificación manual en tabla.
+  - `SOLUCION-PROBLEMAS.md` (nueva): instalación, apertura de Claude Code, mensajes de bloqueo del hook y salida de `doctor`.
+- README del repo como portada: inicio rápido, tabla de documentación y una sola fuente por tema.
+- `CONTRIBUTING.md` con flujo, reglas y guía de estilo de la documentación.
+### Corregido
+- `ARQUITECTURA.md` todavía decía "Opus en seguridad y pentest"; desde 1.1.0 todos los subagentes van en Sonnet.
+- `verificar-plantilla` ignora los bloques de código en Markdown: el hexágono de Mermaid (`{{…}}`) se tomaba por un marcador sin llenar.
+### Agregado
+- Prueba que revisa que todo enlace relativo y toda ancla de la documentación existan.
+### Migración desde 1.2.0
+`npx github:CH4RL5/framework-ai#v1.2.1 actualizar . --aplicar`.
+
 ## [1.2.0] — 2026-12-14
 ### Agregado
 - **`/agregar-repo` dentro de Claude Code.** Detecta las carpetas hermanas con git sin registrar, propone por cada
