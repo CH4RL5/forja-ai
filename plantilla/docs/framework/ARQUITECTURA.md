@@ -13,6 +13,7 @@
 | Hook de sesión | `.claude/hooks/sesion.mjs` | Al iniciar y tras compactar: reinyecta ESTADO.md y la bitácora; avisa si el modelo no es el del orquestador |
 | Cronista | `.claude/agents/cronista.md` + `/bitacora` | Haiku; escribe la bitácora y mantiene ESTADO.md |
 | Reglas por repo | `.claude/rules/repos/<parte>.md` | Convenciones, zonas sensibles, prohibido y contratos de cada repo |
+| Alta de repos | `/agregar-repo` + `scripts/detectar-repo.mjs` | Detecta stack, verificación, ramas y remoto leyendo archivos (sin ejecutar el repo); el usuario confirma |
 | Política de modelos | `workspace.json` → `modelos` + `scripts/modelos.mjs` | Qué modelo usa cada rol; nunca el del orquestador en un subagente |
 | CLI de specs | `scripts/spec.mjs` + `scripts/lib/spec.mjs` | Crear, validar, listar y aprobar specs |
 | Registro | `.claude/workspace.json` | Repos, carpetas, ramas protegidas, stack y verificación de cada implementador |

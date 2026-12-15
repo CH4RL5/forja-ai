@@ -7,7 +7,7 @@
 Levanta requerimientos contigo, los convierte en una spec verificable y solo con tu aprobación<br>
 delega el código a un implementador por repo, con revisores de solo lectura antes de cada PR.
 
-[![Versión](https://img.shields.io/badge/versión-1.1.2-2563eb?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versión-1.2.0-2563eb?style=for-the-badge)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.295-d97757?style=for-the-badge)](https://code.claude.com/docs)
 [![CI](https://img.shields.io/badge/CI-Linux%20%7C%20Windows-6b7280?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
@@ -84,11 +84,11 @@ proyectos/
 **1. Instala**
 
 ```bash
-npx github:CH4RL5/framework-ai#v1.1.2 instalar ./mi-workspace
+npx github:CH4RL5/framework-ai#v1.2.0 instalar ./mi-workspace
 ```
 
 > [!NOTE]
-> La versión va con **`#`** (`github:CH4RL5/framework-ai#v1.1.2`), no con `@`: con `@` npm toma la versión como
+> La versión va con **`#`** (`github:CH4RL5/framework-ai#v1.2.0`), no con `@`: con `@` npm toma la versión como
 > nombre del repo y git falla con código 128. Sin `#…` se instala lo que esté en `main`.
 
 <details>
@@ -101,24 +101,41 @@ node framework-ai/bin/framework-ai.mjs instalar ./mi-workspace
 
 </details>
 
-**2. Registra cada repo**
+**2. Abre Claude Code y registra tus repos**
 
 ```bash
 cd mi-workspace
+claude        # acepta el diálogo de confianza
+```
+
+Dentro de Claude Code:
+
+```text
+/agregar-repo
+```
+
+Detecta las carpetas hermanas con git y, por cada repo, lee stack, gestor de paquetes, comando de verificación,
+ramas y remoto **sin ejecutar nada del repo**. Te pregunta solo lo dudoso, lo registra y redacta sus reglas
+(`.claude/rules/repos/<parte>.md`) para que las confirmes. Reinicia la sesión al terminar.
+
+<details>
+<summary>¿Sin Claude Code? Registro manual</summary>
+
+```bash
+node scripts/detectar-repo.mjs api            # muestra lo detectado (JSON)
 node scripts/agregar-repo.mjs --parte backend --carpeta api \
   --stack "NestJS 10 + Postgres 16" --verificar "npm run typecheck && npm test" \
   --staging staging --prod main
 ```
 
-**3. Llena las reglas del proyecto y de cada repo**
+</details>
 
-`CLAUDE.md` (qué es el proyecto) y `.claude/rules/repos/<parte>.md` (convenciones, zonas sensibles, prohibido, contratos).
+**3. Completa y diagnostica**
 
-**4. Diagnostica y abre Claude Code**
+Llena `CLAUDE.md` (qué es el proyecto), corre `/constitucion` y verifica:
 
 ```bash
 npx github:CH4RL5/framework-ai doctor .   # todo en ✓ antes de empezar
-claude                                    # acepta el diálogo de confianza y corre /constitucion
 ```
 
 > [!NOTE]
@@ -130,7 +147,7 @@ claude                                    # acepta el diálogo de confianza y co
 ```bash
 npx github:CH4RL5/framework-ai actualizar .             # muestra el plan, no escribe
 npx github:CH4RL5/framework-ai actualizar . --aplicar   # aplica
-npx github:CH4RL5/framework-ai#v1.1.2 actualizar .      # una versión concreta
+npx github:CH4RL5/framework-ai#v1.2.0 actualizar .      # una versión concreta
 ```
 
 | Archivo | Qué pasa al actualizar |
@@ -182,7 +199,7 @@ flowchart LR
 
 ## 📐 Reglas por repo
 
-`agregar-repo` crea `.claude/rules/repos/<parte>.md`, que es archivo del proyecto y el framework nunca sobrescribe:
+`/agregar-repo` (o `agregar-repo` a mano) crea `.claude/rules/repos/<parte>.md`, que es archivo del proyecto y el framework nunca sobrescribe:
 
 | Sección | Para qué |
 |---|---|
