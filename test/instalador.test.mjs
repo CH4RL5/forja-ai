@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync as readdirSyncFs, rmSync, statSync as statSyncFs, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { LOCK, PLANTILLA, RAIZ, SETTINGS, aplicar, fusionarSettings, hash, planificar } from '../lib/instalador.mjs';
 import { main } from '../lib/cli.mjs';
 
@@ -322,4 +322,34 @@ test('docs: la versión de un paquete de GitHub va con #, nunca con @', () => {
   };
   caminar(RAIZ);
   assert.deepEqual(malos, [], 'usa github:owner/repo#vX.Y.Z');
+});
+
+test('docs: todo enlace relativo y toda ancla apuntan a algo que existe', () => {
+  const slug = (h) =>
+    h.trim().toLowerCase().replace(/`/g, '')
+      .split('').filter((c) => c === ' ' || c === '-' || c === '_' || /[\p{L}\p{M}\p{N}]/u.test(c)).join('')
+      .replace(/ /g, '-');
+  const anclas = (texto) => new Set(texto.replace(/```[\s\S]*?```/g, '').match(/^#{1,6} .+$/gm)?.map((h) => slug(h.replace(/^#+ /, ''))) ?? []);
+  const rotos = [];
+  const caminar = (dir) => {
+    for (const e of readdirSyncFs(dir)) {
+      if (['node_modules', '.git'].includes(e)) continue;
+      const p = join(dir, e);
+      if (statSyncFs(p).isDirectory()) { caminar(p); continue; }
+      if (!e.endsWith('.md')) continue;
+      const texto = leer(p);
+      const sinCodigo = texto.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+      const enlaces = [...sinCodigo.matchAll(/\]\(([^)\s]+)\)/g), ...sinCodigo.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+      for (const enlace of enlaces) {
+        if (/^(https?:|mailto:)/.test(enlace)) continue;
+        const [ruta, ancla] = enlace.split('#');
+        const destino = ruta ? join(dirname(p), decodeURIComponent(ruta)) : p;
+        const donde = `${p.slice(RAIZ.length + 1)} → ${enlace}`;
+        if (!existsSync(destino)) { rotos.push(`${donde} (no existe)`); continue; }
+        if (ancla && destino.endsWith('.md') && !anclas(leer(destino)).has(decodeURIComponent(ancla))) rotos.push(`${donde} (ancla no encontrada)`);
+      }
+    }
+  };
+  caminar(RAIZ);
+  assert.deepEqual(rotos, []);
 });

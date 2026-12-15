@@ -47,7 +47,13 @@ export function check(root = DEFAULT_ROOT) {
 
   for (const file of walk(root)) {
     if (relative(root, file) === join('scripts', 'verificar-plantilla.mjs') || file.endsWith('.test.mjs')) continue;
-    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    // En Markdown, los bloques de código (p. ej. Mermaid, cuyo hexágono es {{…}}) no son marcadores.
+    let enCodigo = false;
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/).map((l) => {
+      if (!file.endsWith('.md')) return l;
+      if (/^\s*```/.test(l)) { enCodigo = !enCodigo; return ''; }
+      return enCodigo ? '' : l;
+    });
     lines.forEach((line, i) => {
       for (const m of line.matchAll(/\{\{[^}\n]*\}\}/g)) {
         problems.push(`${relative(root, file)}:${i + 1} marcador sin llenar ${m[0]}`);
