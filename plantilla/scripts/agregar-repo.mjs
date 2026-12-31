@@ -128,7 +128,7 @@ export function updateClaudeMd(md, opts) {
   return md.replace(REPOS_MARKER, `${row}\n${REPOS_MARKER}`);
 }
 
-/** Si el workspace se instaló con framework-ai, el agente generado queda registrado para futuras actualizaciones. */
+/** Si el workspace se instaló con Forja AI, el agente generado queda registrado para futuras actualizaciones. */
 export function registrarEnLock(root, rutaPosix, contenido) {
   const lockPath = join(root, '.claude', 'framework.lock.json');
   if (!existsSync(lockPath)) return;

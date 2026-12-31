@@ -2,6 +2,22 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.3.0] — 2026-12-30
+### Cambiado
+- **El framework ahora se llama Forja AI.** El repo pasa a `CH4RL5/forja-ai` y el paquete a `forja-ai`.
+- Comandos: `forja-ai` (el que usa `npx`) y `forja`, el corto para una instalación global.
+- Los mensajes de `doctor` y `actualizar` muestran el comando `npx` completo, listo para copiar.
+
+### Compatibilidad
+- `framework-ai` sigue como alias del comando, así que tus scripts no se rompen.
+- Las rutas internas no cambian (`.claude/framework.lock.json`, `docs/framework/`, `.claude/rules/framework/`). Los
+  workspaces instalados se actualizan sin migración.
+- GitHub redirige `github:CH4RL5/framework-ai` al repo nuevo mientras nadie cree otro repo con ese nombre. Aun así,
+  cambia tus comandos a `forja-ai`.
+
+### Actualizar
+`npx github:CH4RL5/forja-ai#v1.3.0 actualizar . --aplicar`
+
 ## [1.2.1] — 2026-12-14
 ### Documentación
 - Documentación reorganizada en `docs/framework/` con índice, ruta de navegación y la misma estructura en todas las páginas:
@@ -19,7 +35,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 ### Agregado
 - Prueba que revisa que todo enlace relativo y toda ancla de la documentación existan.
 ### Migración desde 1.2.0
-`npx github:CH4RL5/framework-ai#v1.2.1 actualizar . --aplicar`.
+`npx github:CH4RL5/forja-ai#v1.3.0 actualizar . --aplicar`.
 
 ## [1.2.0] — 2026-12-14
 ### Agregado
@@ -35,7 +51,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - `instalar` y la documentación indican `/agregar-repo` como el paso para registrar repos; el comando manual
   queda como alternativa.
 ### Migración desde 1.1.x
-`npx github:CH4RL5/framework-ai#v1.2.0 actualizar . --aplicar`. Sin cambios en archivos del proyecto.
+`npx github:CH4RL5/forja-ai#v1.2.0 actualizar . --aplicar`. Sin cambios en archivos del proyecto.
 
 ## [1.1.2] — 2026-12-14
 ### Corregido
@@ -45,7 +61,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [1.1.1] — 2026-12-14
 ### Corregido
-- **`npx github:CH4RL5/framework-ai …` no hacía nada.** npm invoca el CLI por un enlace en `node_modules/.bin`; la
+- **`npx github:CH4RL5/forja-ai …` no hacía nada.** npm invoca el CLI por un enlace en `node_modules/.bin`; la
   comprobación de "¿soy el script principal?" comparaba esa ruta con la real y fallaba en silencio (salida vacía,
   código 0). El punto de entrada ahora corre siempre y la lógica vive en `lib/cli.mjs`.
 - **Los hooks podían fallar abiertos.** `guard.mjs` y `sesion.mjs` usaban la misma comprobación: invocados por un
@@ -56,7 +72,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - Prueba que empaqueta el framework y lo ejecuta con `npm exec` (lo mismo que `npx`), y prueba del hook invocado
   por enlace simbólico.
 ### Migración desde 1.1.0
-`npx github:CH4RL5/framework-ai#v1.1.2 actualizar . --aplicar`, y `doctor`.
+`npx github:CH4RL5/forja-ai#v1.1.2 actualizar . --aplicar`, y `doctor`.
 
 ## [1.1.0] — 2026-12-14
 ### Agregado
@@ -79,7 +95,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - La regla `Write(**/specs/*/aprobacion.json)` no tenía efecto (Claude Code solo aplica `Edit(...)` a la edición);
   se elimina y `verificar-plantilla` avisa de reglas así.
 ### Migración desde 1.0.0
-`npx github:CH4RL5/framework-ai#v1.1.0 actualizar . --aplicar`. Agrega la política de modelos a `workspace.json`,
+`npx github:CH4RL5/forja-ai#v1.1.0 actualizar . --aplicar`. Agrega la política de modelos a `workspace.json`,
 el hook de sesión y el cronista. Después, por cada repo, crea sus reglas con
 `node scripts/agregar-repo.mjs … --force` (no sobrescribe reglas existentes) y llénalas. Cierra con `doctor`.
 

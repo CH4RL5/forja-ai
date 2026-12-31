@@ -1,4 +1,4 @@
-# 🤝 Contribuir a framework-ai
+# 🤝 Contribuir a Forja AI
 
 Cómo proponer cambios al framework sin romper los workspaces que ya lo usan.
 
@@ -30,7 +30,7 @@ flowchart LR
 | **Compatibilidad** | Un cambio que obliga a migrar a mano es versión mayor y lleva pasos de migración en el CHANGELOG |
 | **Sin dependencias externas** | El hook y los scripts corren con Node puro en cualquier máquina |
 | **Detectar el script con `esEntrada()`** | Nunca `import.meta.url === pathToFileURL(process.argv[1])`: falla por enlaces de npm y mayúsculas de unidad en Windows |
-| **Versiones con `#` en la documentación** | `github:CH4RL5/framework-ai#vX.Y.Z`; una prueba rechaza la forma con `@` |
+| **Versiones con `#` en la documentación** | `github:CH4RL5/forja-ai#vX.Y.Z`; una prueba rechaza la forma con `@` |
 | **Enlaces que funcionan** | Una prueba revisa que todo enlace relativo en la documentación apunte a un archivo existente |
 | **Español** | Docs, mensajes y nombres de dominio; los identificadores de código pueden ir en inglés si ya lo están |
 

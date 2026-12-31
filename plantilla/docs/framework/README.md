@@ -1,9 +1,9 @@
 <div align="center">
 
-# 📚 Documentación de framework-ai
+# 📚 Documentación de Forja AI
 
 Desarrollo guiado por especificaciones para Claude Code.<br>
-Esta carpeta es del framework: se actualiza sola con `framework-ai actualizar`.
+Esta carpeta es del framework: se actualiza sola con `forja actualizar`.
 
 </div>
 

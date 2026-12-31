@@ -26,6 +26,6 @@ jobs:
       - name: Instalación de prueba
         shell: bash
         run: |
-          node bin/framework-ai.mjs instalar "$RUNNER_TEMP/ws"
-          node bin/framework-ai.mjs actualizar "$RUNNER_TEMP/ws"
+          node bin/forja.mjs instalar "$RUNNER_TEMP/ws"
+          node bin/forja.mjs actualizar "$RUNNER_TEMP/ws"
           (cd "$RUNNER_TEMP/ws" && npm test)

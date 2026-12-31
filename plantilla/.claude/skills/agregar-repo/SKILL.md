@@ -43,7 +43,7 @@ nombre reservado o repetido, propone otro nombre de parte y pregunta.
 4. Muestra el archivo completo antes de escribirlo. Menos de 40 líneas y sin marcadores pendientes.
 
 ## 5. Cerrar
-1. `npx github:CH4RL5/framework-ai doctor .` (o `node scripts/verificar-plantilla.mjs`) sin errores
+1. `npx github:CH4RL5/forja-ai doctor .` (o `node scripts/verificar-plantilla.mjs`) sin errores
    para ese repo.
 2. Si es el primer repo, recuerda llenar los marcadores de `CLAUDE.md` y correr `/constitucion`.
 3. `/bitacora`: qué repos se registraron, con qué ramas y comando de verificación.

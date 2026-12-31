@@ -20,7 +20,7 @@ Todo lo necesario para trabajar con el framework en el día a día. El porqué d
 | 3 | Claude Code | Reinicia la sesión: los agentes nuevos se cargan al iniciar |
 | 4 | Editor | Llena los marcadores de `CLAUDE.md` (qué es el proyecto, tracker) |
 | 5 | Claude Code | `/constitucion`: principios del proyecto |
-| 6 | Terminal | `npx github:CH4RL5/framework-ai doctor .` → todo en ✓ |
+| 6 | Terminal | `npx github:CH4RL5/forja-ai doctor .` → todo en ✓ |
 
 > [!TIP]
 > Para agregar otro repo más adelante: `/agregar-repo <carpeta>`. Si el repo no está clonado, dale la URL y lo
@@ -90,8 +90,8 @@ node scripts/spec.mjs listar                      # specs y su estado
 node scripts/spec.mjs validar 001 --etapa spec    # validar una spec hasta una etapa
 node scripts/modelos.mjs                          # política de modelos y modelo de cada agente
 node scripts/detectar-repo.mjs --todas            # repos hermanos sin registrar
-npx github:CH4RL5/framework-ai doctor .           # diagnóstico completo del workspace
-npx github:CH4RL5/framework-ai actualizar .       # qué traería la versión nueva (no escribe)
+npx github:CH4RL5/forja-ai doctor .           # diagnóstico completo del workspace
+npx github:CH4RL5/forja-ai actualizar .       # qué traería la versión nueva (no escribe)
 ```
 
 ¿Algo se bloqueó? Revisa [Solución de problemas](SOLUCION-PROBLEMAS.md#mensajes-de-bloqueo-del-hook).

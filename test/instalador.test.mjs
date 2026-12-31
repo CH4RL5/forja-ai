@@ -293,11 +293,15 @@ test('paquete: instalado como lo hace npx, el comando corre y escribe', () => {
     const pack = spawnSync('npm', ['pack', '--silent', '--pack-destination', dir], { cwd: RAIZ, encoding: 'utf8', shell: win });
     assert.equal(pack.status, 0, pack.stderr);
     const tgz = pack.stdout.trim().split(/\r?\n/).pop();
-    const exec = (...args) =>
-      spawnSync('npm', ['exec', '--yes', `--package=${join(dir, tgz)}`, '--', 'framework-ai', ...args], { cwd: dir, encoding: 'utf8', shell: win });
-    const v = exec('version', 'ws');
-    assert.equal(v.status, 0, v.stderr);
-    assert.match(v.stdout, /Disponible: v\d/, `sin salida: ${JSON.stringify(v)}`);
+    const correr = (bin, ...args) =>
+      spawnSync('npm', ['exec', '--yes', `--package=${join(dir, tgz)}`, '--', bin, ...args], { cwd: dir, encoding: 'utf8', shell: win });
+    // forja-ai es el que elige npx (coincide con el nombre del paquete); forja y framework-ai son alias.
+    for (const bin of ['forja-ai', 'forja', 'framework-ai']) {
+      const v = correr(bin, 'version', 'ws');
+      assert.equal(v.status, 0, `${bin}: ${v.stderr}`);
+      assert.match(v.stdout, /Disponible: v\d/, `${bin} sin salida: ${JSON.stringify(v)}`);
+    }
+    const exec = (...args) => correr('forja-ai', ...args);
     const inst = exec('instalar', 'ws');
     assert.equal(inst.status, 0, inst.stderr);
     assert.ok(existsSync(join(dir, 'ws', LOCK)));

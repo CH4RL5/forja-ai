@@ -137,7 +137,7 @@ Si el hook falla o se agota el tiempo, la llamada **se bloquea** (`onFailure: "b
 ```bash
 npm test                              # hook, compuerta de specs, modelos, sesión, validador, scripts
 node scripts/verificar-plantilla.mjs  # configuración del workspace
-npx github:CH4RL5/framework-ai doctor .
+npx github:CH4RL5/forja-ai doctor .
 ```
 
 **Manual, en una sesión real de Claude Code** (después de instalar o actualizar)

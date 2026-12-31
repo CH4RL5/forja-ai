@@ -1,7 +1,7 @@
 # Workspace de coordinación
 
 Workspace de Claude Code que coordina los repos del proyecto con el flujo spec-driven de
-[framework-ai](https://github.com/CH4RL5/framework-ai).
+[Forja AI](https://github.com/CH4RL5/forja-ai).
 
 | | |
 |---|---|
@@ -17,10 +17,10 @@ Node.js ≥ 20 · Claude Code ≥ 2.1.295 · repos como carpetas hermanas de est
 ## Mantenimiento
 
 ```bash
-npx github:CH4RL5/framework-ai doctor .              # diagnóstico del workspace
-npx github:CH4RL5/framework-ai version .             # versión instalada y disponible
-npx github:CH4RL5/framework-ai actualizar .          # plan de actualización (no escribe)
-npx github:CH4RL5/framework-ai actualizar . --aplicar
+npx github:CH4RL5/forja-ai doctor .              # diagnóstico del workspace
+npx github:CH4RL5/forja-ai version .             # versión instalada y disponible
+npx github:CH4RL5/forja-ai actualizar .          # plan de actualización (no escribe)
+npx github:CH4RL5/forja-ai actualizar . --aplicar
 npm test                                             # pruebas del hook y de los scripts
 ```
 
