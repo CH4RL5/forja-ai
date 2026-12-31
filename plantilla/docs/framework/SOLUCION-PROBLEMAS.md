@@ -2,7 +2,7 @@
 
 > [📚 Documentación](README.md) › Solución de problemas
 
-Errores conocidos y cómo resolverlos. Si no encuentras el tuyo, empieza por `npx github:CH4RL5/framework-ai doctor .`.
+Errores conocidos y cómo resolverlos. Si no encuentras el tuyo, empieza por `npx github:CH4RL5/forja-ai doctor .`.
 
 ---
 
@@ -11,8 +11,8 @@ Errores conocidos y cómo resolverlos. Si no encuentras el tuyo, empieza por `np
 | Síntoma | Causa | Solución |
 |---|---|---|
 | `npx` termina sin mostrar nada | No tienes acceso al repo privado, o la versión pedida no existe | Confirma tu acceso en GitHub y que la etiqueta exista; corre `echo $?` y el mismo comando con `--loglevel verbose` |
-| `npx` sale con código **128** | Escribiste la versión con `@` | La versión va con **`#`**: `github:CH4RL5/framework-ai#v1.2.1` |
-| "Ya hay un framework instalado … Usa actualizar" | La carpeta ya tiene `.claude/framework.lock.json` | `npx github:CH4RL5/framework-ai#vX.Y.Z actualizar . --aplicar` |
+| `npx` sale con código **128** | Escribiste la versión con `@` | La versión va con **`#`**: `github:CH4RL5/forja-ai#v1.3.0` |
+| "Ya hay un framework instalado … Usa actualizar" | La carpeta ya tiene `.claude/framework.lock.json` | `npx github:CH4RL5/forja-ai#vX.Y.Z actualizar . --aplicar` |
 | Aparecen archivos `*.framework-nuevo` | Modificaste un archivo del framework y la versión nueva lo cambia | Compara ambos, fusiona a mano y borra el `.framework-nuevo`; o usa `--forzar` (lo tuyo queda en `*.local-respaldo`) |
 | Al pegar dos comandos juntos solo corre uno | La pregunta "Ok to proceed?" de `npx` consume la segunda línea | Corre un comando a la vez |
 

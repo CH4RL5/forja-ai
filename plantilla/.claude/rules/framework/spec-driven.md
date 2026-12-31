@@ -1,4 +1,4 @@
-<!-- Archivo del framework: se reemplaza con `framework-ai actualizar`. Lo propio del proyecto va en CLAUDE.md. -->
+<!-- Archivo del framework: se reemplaza con `forja actualizar`. Lo propio del proyecto va en CLAUDE.md. -->
 
 # Desarrollo guiado por especificaciones
 

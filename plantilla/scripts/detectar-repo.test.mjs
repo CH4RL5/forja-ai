@@ -21,7 +21,7 @@ function repo(raiz, nombre, archivos = {}, { remoto, ramas = [], empaquetadas = 
 
 test('remotos de GitHub, GitLab y SSH', () => {
   assert.equal(parsearRemoto('git@github.com:abwmx/mono-backend.git'), 'abwmx/mono-backend');
-  assert.equal(parsearRemoto('https://github.com/CH4RL5/framework-ai'), 'CH4RL5/framework-ai');
+  assert.equal(parsearRemoto('https://github.com/CH4RL5/forja-ai'), 'CH4RL5/forja-ai');
   assert.equal(parsearRemoto('https://gitlab.com/grupo/api.git/'), 'grupo/api');
   assert.equal(parsearRemoto(''), '');
 });

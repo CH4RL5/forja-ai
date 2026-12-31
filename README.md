@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🧭 framework-ai
+# 🔨 Forja AI
 
 **Desarrollo guiado por especificaciones para Claude Code**
 
 Levanta requerimientos contigo, los convierte en una spec verificable y solo con tu aprobación<br>
 delega el código a un implementador por repo, con revisores de solo lectura antes de cada PR.
 
-[![Versión](https://img.shields.io/badge/versión-1.2.1-2563eb?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versión-1.3.0-2563eb?style=for-the-badge)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.295-d97757?style=for-the-badge)](https://code.claude.com/docs)
 [![CI](https://img.shields.io/badge/CI-Linux%20%7C%20Windows-6b7280?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
@@ -73,7 +73,7 @@ proyectos/
 **1. Instala**
 
 ```bash
-npx github:CH4RL5/framework-ai#v1.2.1 instalar ./mi-workspace
+npx github:CH4RL5/forja-ai#v1.3.0 instalar ./mi-workspace
 ```
 
 > [!NOTE]
@@ -84,8 +84,8 @@ npx github:CH4RL5/framework-ai#v1.2.1 instalar ./mi-workspace
 <summary>¿Sin npx? Con <code>git clone</code></summary>
 
 ```bash
-git clone git@github.com:CH4RL5/framework-ai.git
-node framework-ai/bin/framework-ai.mjs instalar ./mi-workspace
+git clone git@github.com:CH4RL5/forja-ai.git
+node forja-ai/bin/forja.mjs instalar ./mi-workspace
 ```
 
 </details>
@@ -109,7 +109,7 @@ Detecta las carpetas hermanas con git y lee de cada una stack, comando de verifi
 Llena `CLAUDE.md`, corre `/constitucion` y después:
 
 ```bash
-npx github:CH4RL5/framework-ai doctor .   # todo en ✓ antes de empezar
+npx github:CH4RL5/forja-ai doctor .   # todo en ✓ antes de empezar
 ```
 
 ## 📚 Documentación
@@ -128,9 +128,9 @@ Se instala en cada workspace, en `docs/framework/`, y se actualiza con el framew
 ## ♻️ Actualización
 
 ```bash
-npx github:CH4RL5/framework-ai#v1.2.1 actualizar .            # muestra el plan, no escribe
-npx github:CH4RL5/framework-ai#v1.2.1 actualizar . --aplicar  # aplica
-npx github:CH4RL5/framework-ai doctor .
+npx github:CH4RL5/forja-ai#v1.3.0 actualizar .            # muestra el plan, no escribe
+npx github:CH4RL5/forja-ai#v1.3.0 actualizar . --aplicar  # aplica
+npx github:CH4RL5/forja-ai doctor .
 ```
 
 | Archivo | Qué pasa al actualizar |
@@ -185,7 +185,7 @@ El orquestador (tu sesión) va en **opus**. La política se cambia en [Configura
 <summary>Estructura del repo, pruebas y versionado</summary>
 
 ```text
-bin/framework-ai.mjs     punto de entrada del CLI
+bin/forja.mjs            punto de entrada del CLI (forja-ai · forja · framework-ai)
 lib/cli.mjs              instalar · actualizar · version · doctor
 lib/instalador.mjs       plan de instalación y actualización, fusión de settings, modelos, lock
 lib/doctor.mjs           diagnóstico de un workspace
